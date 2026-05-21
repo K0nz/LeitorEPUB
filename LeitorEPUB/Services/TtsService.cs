@@ -200,9 +200,17 @@ public class TtsService
         }
     }
 
+    private int _currentTokenId = 0;
+
     public void StartReading(List<string> paragraphs, int startIndex)
     {
         StopInternal();
+        
+        // Aguarda o loop antigo realmente terminar
+        if (_readingTask != null)
+        {
+            try { _readingTask.Wait(2000); } catch { }
+        }
         
         lock (_lock)
         {
@@ -214,8 +222,149 @@ public class TtsService
         _stopRequested = false;
         IsPlaying = true;
         IsPaused = false;
+        
+        var tokenId = Interlocked.Increment(ref _currentTokenId);
         _cts = new CancellationTokenSource();
-        _readingTask = Task.Run(() => ReadLoop(paragraphs, startIndex, _cts.Token));
+        var ct = _cts.Token;
+        
+        _readingTask = Task.Run(async () =>
+        {
+            await ReadBlocks(paragraphs, startIndex, ct, tokenId);
+        });
+    }
+
+    private async Task ReadBlocks(List<string> paragraphs, int startIndex, CancellationToken ct, int tokenId)
+    {
+        var blockFinalIndex = startIndex;
+        try
+        {
+            int currentBlockStart = startIndex;
+            var currentParaIndex = startIndex;
+            var paraPositions = new List<(int start, int end, int index)>();
+            
+            while (currentBlockStart < paragraphs.Count && !ct.IsCancellationRequested && !_stopRequested && tokenId == _currentTokenId)
+            {
+                while (IsPaused && !ct.IsCancellationRequested && !_stopRequested && tokenId == _currentTokenId)
+                    await Task.Delay(100, ct);
+                
+                if (ct.IsCancellationRequested || _stopRequested || tokenId != _currentTokenId) break;
+                
+                var sb = new System.Text.StringBuilder();
+                paraPositions.Clear();
+                var pos = 0;
+                
+                for (int i = 0; i < 3 && currentBlockStart + i < paragraphs.Count; i++)
+                {
+                    var para = paragraphs[currentBlockStart + i];
+                    paraPositions.Add((pos, pos + para.Length, currentBlockStart + i));
+                    sb.Append(para);
+                    sb.Append(". ");
+                    pos = sb.Length;
+                }
+                
+                var blockText = sb.ToString();
+                currentParaIndex = currentBlockStart;
+                
+                if (tokenId != _currentTokenId) break;
+                
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    ReadingUpdate?.Invoke(currentParaIndex));
+                
+                var blockTcs = new TaskCompletionSource<bool>();
+                
+                EventHandler<SpeakProgressEventArgs>? progressHandler = null;
+                progressHandler = (s, e) =>
+                {
+                    if (tokenId != _currentTokenId) return;
+                    var pos = e.CharacterPosition;
+                    foreach (var pp in paraPositions)
+                    {
+                        if (pos >= pp.start && pos <= pp.end && pp.index != currentParaIndex)
+                        {
+                            currentParaIndex = pp.index;
+                            var idx = pp.index;
+                            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                                ReadingUpdate?.Invoke(idx));
+                            break;
+                        }
+                    }
+                };
+                
+                EventHandler<SpeakCompletedEventArgs>? completedHandler = null;
+                completedHandler = (s, e) =>
+                {
+                    _synthesizer.SpeakCompleted -= completedHandler;
+                    _synthesizer.SpeakProgress -= progressHandler;
+                    blockTcs.TrySetResult(true);
+                };
+                
+                lock (_lock)
+                {
+                    if (tokenId != _currentTokenId || _stopRequested || ct.IsCancellationRequested) break;
+                    _synthesizer.Rate = (int)((Speed - 1) * 10);
+                    _synthesizer.SpeakProgress += progressHandler;
+                    _synthesizer.SpeakCompleted += completedHandler;
+                    _synthesizer.SpeakAsync(blockText);
+                }
+                
+                while (!blockTcs.Task.IsCompleted && !ct.IsCancellationRequested && !_stopRequested && tokenId == _currentTokenId)
+                {
+                    if (IsPaused)
+                    {
+                        lock (_lock) { try { _synthesizer.Pause(); } catch { } }
+                        
+                        while (IsPaused && !ct.IsCancellationRequested && !_stopRequested && tokenId == _currentTokenId)
+                            await Task.Delay(100, ct);
+                        
+                        if (!_stopRequested && !ct.IsCancellationRequested && tokenId == _currentTokenId)
+                        {
+                            lock (_lock)
+                            {
+                                try
+                                {
+                                    _synthesizer.Rate = (int)((Speed - 1) * 10);
+                                    _synthesizer.Resume();
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                    await Task.Delay(100, ct);
+                }
+                
+                if (_stopRequested || ct.IsCancellationRequested || tokenId != _currentTokenId)
+                {
+                    lock (_lock)
+                    {
+                        try { _synthesizer.SpeakAsyncCancelAll(); } catch { }
+                        _synthesizer.SpeakCompleted -= completedHandler;
+                        _synthesizer.SpeakProgress -= progressHandler;
+                    }
+                    break;
+                }
+                
+                await blockTcs.Task;
+                currentBlockStart += 3;
+                blockFinalIndex = currentBlockStart; 
+
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            if (tokenId == _currentTokenId)
+            {
+                IsPlaying = false;
+                IsPaused = false;
+                _stopRequested = false;
+                
+                if (blockFinalIndex >= paragraphs.Count && !_stopRequested)
+                {
+                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                        ReadingEnded?.Invoke());
+                }
+            }
+        }
     }
 
     private async Task ReadLoop(List<string> paragraphs, int currentIndex, CancellationToken ct)

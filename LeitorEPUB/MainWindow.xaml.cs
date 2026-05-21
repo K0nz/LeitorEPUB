@@ -572,11 +572,19 @@ public partial class MainWindow : Window
         if (_tts.IsPlaying && !_tts.IsPaused)
         { 
             _tts.Stop(); 
-            _tts.StartReading(_epub.AllParagraphs, _epub.GlobalIndex); 
-            PlayButton.Content = _lang.T("toolbar_pause"); 
+            // Pequeno delay para garantir que o Stop foi processado
+            Task.Delay(100).ContinueWith(_ =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    _tts.StartReading(_epub.AllParagraphs, _epub.GlobalIndex);
+                    PlayButton.Content = _lang.T("toolbar_pause");
+                });
+            });
         }
         else if (_tts.IsPlaying && _tts.IsPaused)
         {
+            _tts.Stop();
             PlayButton.Content = _lang.T("toolbar_play");
         }
     }
@@ -591,11 +599,18 @@ public partial class MainWindow : Window
         if (_tts.IsPlaying && !_tts.IsPaused)
         { 
             _tts.Stop(); 
-            _tts.StartReading(_epub.AllParagraphs, _epub.GlobalIndex); 
-            PlayButton.Content = _lang.T("toolbar_pause"); 
+            Task.Delay(100).ContinueWith(_ =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    _tts.StartReading(_epub.AllParagraphs, _epub.GlobalIndex);
+                    PlayButton.Content = _lang.T("toolbar_pause");
+                });
+            });
         }
         else if (_tts.IsPlaying && _tts.IsPaused)
         {
+            _tts.Stop();
             PlayButton.Content = _lang.T("toolbar_play");
         }
     }
