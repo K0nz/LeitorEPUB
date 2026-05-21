@@ -38,6 +38,6 @@
     "no_book_open": "未打开书籍。使用 文件 > 打开 EPUB 开始。",
     "save_before_exit": "退出前保存阅读进度？",
     "book_closed": "书籍已成功关闭。",
-    "about_text": "语音EPUB阅读器\n\n版本 1.1.0\n\n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。\n\nMIT许可证"
+    "about_text": "EPUB阅读器`n`n版本 1.1.2`n`n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。`n`nMIT许可证"
   }
 }

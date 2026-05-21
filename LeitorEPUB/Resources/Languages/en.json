@@ -38,6 +38,5 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.1.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
-  }
+    "about_text": "EPUB Reader`n`nVersion 1.1.2`n`nA free and open source EPUB reader with text-to-speech using Windows installed voices.`n`nMIT License"
 }

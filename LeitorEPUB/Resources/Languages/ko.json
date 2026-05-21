@@ -38,6 +38,6 @@
     "no_book_open": "열린 책이 없습니다. 파일 > EPUB 열기를 사용하여 시작하세요.",
     "save_before_exit": "종료하기 전에 진행 상황을 저장하시겠습니까?",
     "book_closed": "책이 성공적으로 닫혔습니다.",
-    "about_text": "음성 EPUB 리더\n\n버전 1.0\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
+    "about_text": "EPUB 리더`n`n버전 1.1.2`n`nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.`n`nMIT 라이선스"
   }
 }

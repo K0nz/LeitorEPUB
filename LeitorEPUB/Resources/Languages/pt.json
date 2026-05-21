@@ -38,6 +38,6 @@
     "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir EPUB para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-"about_text": "Leitor EPUB\n\nVersão 1.1.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB`n`nVersão 1.1.2`n`nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.`n`nLicença MIT"
   }
 }

@@ -38,6 +38,6 @@
     "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir EPUB pour commencer.",
     "save_before_exit": "Voulez-vous enregistrer la progression avant de quitter ?",
     "book_closed": "Livre fermé avec succès.",
-    "about_text": "Lecteur EPUB avec Voix\n\nVersion 1.1.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
+    "about_text": "Lecteur EPUB`n`nVersion 1.1.2`n`nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.`n`nLicence MIT"
   }
 }
