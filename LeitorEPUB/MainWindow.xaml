@@ -21,6 +21,14 @@
                 <MenuItem x:Name="MenuExit" Header="Sair" Click="Exit_Click" InputGestureText="Alt+F4"/>
             </MenuItem>
             
+            <!-- Menu Leitura -->
+            <MenuItem x:Name="MenuReading" Header="Leitura">
+                <MenuItem x:Name="MenuSearch" Header="Buscar..." Click="MenuSearch_Click" InputGestureText="Ctrl+F"/>
+                <Separator/>
+                <MenuItem x:Name="MenuAddBookmark" Header="Adicionar marcador" Click="AddBookmark_Click" InputGestureText="Ctrl+D"/>
+                <MenuItem x:Name="MenuBookmarks" Header="Marcadores..." Click="MenuBookmarks_Click" InputGestureText="Ctrl+B"/>
+            </MenuItem>
+            
             <!-- Menu Configurações -->
             <MenuItem x:Name="MenuSettings" Header="Configuracoes">
                 <MenuItem x:Name="MenuLanguage" Header="Idioma">

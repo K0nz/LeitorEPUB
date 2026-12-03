@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private bool _ttsErrorShown;
     private bool _voiceMismatchNotified;
     private bool _closing;
+    private string? _failedSavedVoice;
     private string _theme = "system";
     private double _currentSpeed = 1.0;
     private static readonly double[] Speeds = { 0.50, 0.75, 1.00, 1.25, 1.50, 1.75, 2.00 };
@@ -34,6 +35,7 @@ public partial class MainWindow : Window
     private FlowDocument? _renderedDocument;
     private readonly List<Paragraph> _renderedParagraphs = new();
     private int _highlightedIndex = -1;
+    private readonly List<Bookmark> _bookmarks = new();
 
     private static readonly Dictionary<string, string> LanguageToTtsCode = new()
     {
@@ -70,8 +72,14 @@ public partial class MainWindow : Window
         _tts.SelectVoiceForLanguage(ttsLang);
 
         var savedVoice = _settings.Preferences["voice"]?.ToString();
-        if (!string.IsNullOrEmpty(savedVoice))
-            _tts.SetVoiceByDescription(savedVoice);
+        if (!string.IsNullOrEmpty(savedVoice) && !_tts.SetVoiceByDescription(savedVoice))
+        {
+            // A voz salva não existe mais ou o Windows a recusou. Remove a
+            // preferência quebrada e mantém a voz escolhida pelo idioma.
+            _failedSavedVoice = savedVoice;
+            _settings.Preferences.Remove("voice");
+            _settings.SavePreferences();
+        }
 
         Loaded += (s, e) =>
         {
@@ -79,6 +87,15 @@ public partial class MainWindow : Window
             InitSpeed();
             RefreshAllUI();
             UpdateControlsState();
+
+            if (!string.IsNullOrEmpty(_failedSavedVoice))
+            {
+                var failed = _failedSavedVoice;
+                _failedSavedVoice = null;
+                MessageBox.Show(
+                    string.Format(_lang.T("dialogs_voice_restore_failed"), failed),
+                    _lang.T("error"));
+            }
         };
     }
 
@@ -128,6 +145,27 @@ public partial class MainWindow : Window
         if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
         {
             CloseEpub_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            MenuSearch_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.D && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            AddBookmark_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.B && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            MenuBookmarks_Click(this, new RoutedEventArgs());
             e.Handled = true;
             return;
         }
@@ -225,6 +263,12 @@ public partial class MainWindow : Window
         MenuDelete.Header = _lang.T("menu_delete_data");
         MenuExit.Header = _lang.T("menu_exit");
 
+        // Menu Leitura
+        MenuReading.Header = _lang.T("menu_reading");
+        MenuSearch.Header = _lang.T("menu_search");
+        MenuAddBookmark.Header = _lang.T("menu_add_bookmark");
+        MenuBookmarks.Header = _lang.T("menu_bookmarks");
+
         // Menu Configurações
         MenuSettings.Header = _lang.T("menu_settings");
         MenuLanguage.Header = _lang.T("settings_language");
@@ -269,6 +313,8 @@ public partial class MainWindow : Window
         // Título do livro na barra superior
         if (!_epub.HasContent())
             BookTitle.Text = _lang.T("messages_no_book_open");
+        else if (_epub.GetCurrentChapter() is { } currentChapter)
+            Title = _lang.T("title") + " - " + currentChapter.Title;
 
         // Atualizar checks dos idiomas
         var currentLang = _settings.Preferences["language"]?.ToString() ?? "pt";
@@ -291,6 +337,9 @@ public partial class MainWindow : Window
         var hasBook = _epub.HasContent();
 
         MenuCloseEpub.IsEnabled = hasBook;
+        MenuSearch.IsEnabled = hasBook;
+        MenuAddBookmark.IsEnabled = hasBook;
+        MenuBookmarks.IsEnabled = hasBook;
         PrevButton.IsEnabled = hasBook;
         NextButton.IsEnabled = hasBook;
         PlayButton.IsEnabled = hasBook;
@@ -404,6 +453,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RefreshHighlightColors()
+    {
+        for (var i = 0; i < _renderedParagraphs.Count; i++)
+            SetHighlight(_renderedParagraphs[i], i == _highlightedIndex);
+    }
+
     // ============================================================
     // MENU ARQUIVO
     // ============================================================
@@ -437,6 +492,9 @@ public partial class MainWindow : Window
             ? Path.GetFileName(dialog.FileName)
             : _epub.Title;
         BookTitle.ToolTip = string.IsNullOrWhiteSpace(_epub.Author) ? null : _epub.Author;
+
+        _bookmarks.Clear();
+        _bookmarks.AddRange(_settings.LoadBookmarks(_epub.CurrentFile));
 
         var progress = _settings.LoadProgress(dialog.FileName);
         if (progress != null &&
@@ -486,6 +544,7 @@ public partial class MainWindow : Window
 
         _tts.Stop();
         var success = _settings.DeleteAllData();
+        _bookmarks.Clear();
         ResetReaderUi();
 
         _theme = "system";
@@ -530,6 +589,7 @@ public partial class MainWindow : Window
         _renderedDocument = null;
         _renderedParagraphs.Clear();
         _highlightedIndex = -1;
+        _bookmarks.Clear();
 
         StatusText.Text = _lang.T("messages_no_book_open");
         _tocOpen = false;
@@ -565,6 +625,151 @@ public partial class MainWindow : Window
     }
 
     // ============================================================
+    // LEITURA: BUSCA E MARCADORES
+    // ============================================================
+
+    private void MenuSearch_Click(object sender, RoutedEventArgs e) => ShowSearchDialog();
+
+    private void ShowSearchDialog()
+    {
+        if (!_epub.HasContent())
+            return;
+
+        var wasPlaying = _tts.IsPlaying;
+        var wasPaused = _tts.IsPaused;
+        if (wasPlaying && !wasPaused)
+            _tts.Pause();
+
+        var dialog = new Views.SearchDialog(_epub.AllParagraphs, _epub.Chapters, _lang)
+        {
+            Owner = this
+        };
+        dialog.Title = _lang.T("search_title");
+        dialog.DialogTitle.Text = _lang.T("search_title");
+        dialog.QueryTextBox.ToolTip = _lang.T("search_placeholder");
+        dialog.SearchButton.Content = _lang.T("search_button");
+        dialog.HintText.Text = _lang.T("search_hint");
+        dialog.GoButton.Content = _lang.T("search_go");
+        dialog.CloseButton.Content = _lang.T("close");
+
+        var accepted = dialog.ShowDialog() == true;
+
+        if (accepted && dialog.SelectedParagraphIndex is int index)
+        {
+            JumpFromDialog(index, wasPlaying, wasPaused);
+            return;
+        }
+
+        if (wasPlaying && !wasPaused)
+        {
+            _tts.Resume();
+            PlayButton.Content = _lang.T("toolbar_pause");
+        }
+    }
+
+    private void AddBookmark_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_epub.HasContent())
+            return;
+
+        var index = _epub.GlobalIndex;
+        if (_bookmarks.Any(b => b.GlobalIndex == index))
+        {
+            StatusText.Text = _lang.T("bookmarks_exists");
+            return;
+        }
+
+        var paragraph = _epub.GetCurrentParagraph() ?? string.Empty;
+        var preview = paragraph.Length > 180
+            ? paragraph.Substring(0, 180).TrimEnd() + "…"
+            : paragraph;
+
+        _bookmarks.Add(new Bookmark
+        {
+            GlobalIndex = index,
+            ChapterTitle = _epub.GetCurrentChapter()?.Title ?? string.Empty,
+            Preview = preview,
+            CreatedAt = DateTime.Now
+        });
+        _bookmarks.Sort((a, b) => a.GlobalIndex.CompareTo(b.GlobalIndex));
+
+        if (_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks))
+            StatusText.Text = _lang.T("bookmarks_added");
+        else
+            MessageBox.Show(_lang.T("error"), _lang.T("error"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    private void MenuBookmarks_Click(object sender, RoutedEventArgs e) => ShowBookmarksDialog();
+
+    private void ShowBookmarksDialog()
+    {
+        if (!_epub.HasContent())
+            return;
+
+        var wasPlaying = _tts.IsPlaying;
+        var wasPaused = _tts.IsPaused;
+        if (wasPlaying && !wasPaused)
+            _tts.Pause();
+
+        var dialog = new Views.BookmarksDialog(
+            _bookmarks, _epub.GetTotalParagraphs(), _lang)
+        {
+            Owner = this
+        };
+        dialog.Title = _lang.T("bookmarks_title");
+        dialog.DialogTitle.Text = _lang.T("bookmarks_title");
+        dialog.EmptyText.Text = _lang.T("bookmarks_empty");
+        dialog.RemoveButton.Content = _lang.T("bookmarks_remove");
+        dialog.GoButton.Content = _lang.T("search_go");
+        dialog.CloseButton.Content = _lang.T("close");
+
+        var accepted = dialog.ShowDialog() == true;
+
+        if (dialog.Changed)
+        {
+            _bookmarks.Clear();
+            _bookmarks.AddRange(dialog.Bookmarks);
+            if (!_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks))
+            {
+                MessageBox.Show(_lang.T("error"), _lang.T("error"),
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        if (accepted && dialog.SelectedGlobalIndex is int index)
+        {
+            JumpFromDialog(index, wasPlaying, wasPaused);
+            return;
+        }
+
+        if (wasPlaying && !wasPaused)
+        {
+            _tts.Resume();
+            PlayButton.Content = _lang.T("toolbar_pause");
+        }
+    }
+
+    private void JumpFromDialog(int index, bool wasPlaying, bool wasPaused)
+    {
+        _tts.Stop();
+        _epub.GlobalIndex = Math.Clamp(index, 0, Math.Max(0, _epub.GetTotalParagraphs() - 1));
+        ShowParagraph();
+        UpdateStatusText();
+
+        if (!wasPlaying)
+        {
+            PlayButton.Content = _lang.T("toolbar_play");
+            return;
+        }
+
+        var started = _tts.StartReading(_epub.AllParagraphs, _epub.GlobalIndex, wasPaused);
+        PlayButton.Content = started
+            ? (wasPaused ? _lang.T("toolbar_play") : _lang.T("toolbar_pause"))
+            : _lang.T("toolbar_play");
+    }
+
+    // ============================================================
     // MENU CONFIGURAÇÕES > VOZ
     // ============================================================
 
@@ -580,7 +785,8 @@ public partial class MainWindow : Window
 
         var allVoices = _tts.AvailableVoices.ToList();
         var currentVoice = allVoices.FirstOrDefault(v =>
-            (v.Description ?? v.Name) == _tts.CurrentVoice);
+            string.Equals(v.Name, _tts.CurrentVoiceName, StringComparison.OrdinalIgnoreCase))
+            ?? allVoices.FirstOrDefault(v => Helpers.VoiceHelper.GetLabel(v) == _tts.CurrentVoice);
 
         var wasPlaying = _tts.IsPlaying;
         var wasPaused = _tts.IsPaused;
@@ -595,6 +801,7 @@ public partial class MainWindow : Window
 
         dialog.Title = _lang.T("dialogs_select_voice");
         dialog.DialogTitle.Text = _lang.T("dialogs_choose_voice");
+        dialog.FilterLabel.Text = _lang.T("dialogs_filter");
         dialog.CancelButton.Content = _lang.T("cancel");
 
         if (dialog.ShowDialog() == true && dialog.SelectedVoice != null)
@@ -604,12 +811,19 @@ public partial class MainWindow : Window
 
             if (_tts.SetVoice(selected))
             {
-                _settings.Preferences["voice"] = selected.Description ?? selected.Name;
+                // O Name é a identidade estável; a Description pode estar
+                // vazia ou repetida entre vozes.
+                _settings.Preferences["voice"] = string.IsNullOrWhiteSpace(selected.Name)
+                    ? Helpers.VoiceHelper.GetLabel(selected)
+                    : selected.Name;
                 _settings.SavePreferences();
             }
             else
             {
-                MessageBox.Show(_lang.T("error"), _lang.T("error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    string.Format(_lang.T("dialogs_voice_select_failed"),
+                        Helpers.VoiceHelper.GetLabel(selected)),
+                    _lang.T("error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
             if (wasPlaying && _epub.HasContent())
@@ -646,9 +860,10 @@ public partial class MainWindow : Window
         _settings.Preferences["language"] = language;
         _settings.SavePreferences();
 
-        _renderedChapter = null;
+        // O texto do livro não muda com o idioma da interface; não há motivo
+        // para reconstruir o capítulo inteiro (custava ~300 ms em capítulos
+        // grandes). Apenas os rótulos da interface são atualizados.
         RefreshAllUI();
-        ShowParagraph();
         UpdateStatusText();
         UpdateControlsState();
     }
@@ -669,8 +884,9 @@ public partial class MainWindow : Window
         ThemeService.ApplyTheme(theme);
         ThemeService.ApplyTitleBarTheme(this);
 
-        _renderedChapter = null;
-        ShowParagraph();
+        // Trocar o tema só precisa recalcular as cores do destaque; reconstruir
+        // o FlowDocument causava a mesma pausa de ~300 ms da troca de idioma.
+        RefreshHighlightColors();
         RefreshAllUI();
     }
 

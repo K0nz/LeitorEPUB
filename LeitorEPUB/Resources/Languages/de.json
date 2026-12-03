@@ -39,7 +39,7 @@
     "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > EPUB öffnen zum Starten.",
     "save_before_exit": "Möchten Sie den Fortschritt vor dem Beenden speichern?",
     "book_closed": "Buch erfolgreich geschlossen.",
-    "about_text": "EPUB-Reader\n\nVersion 1.1.2\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
+    "about_text": "EPUB-Reader\n\nVersion 1.2.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
   },
   "title": "EPUB-Leser",
   "cancel": "Abbrechen",
@@ -50,5 +50,27 @@
   "ready": "Bereit",
   "delete_data_title": "Daten löschen",
   "delete_data_msg": "Möchten Sie wirklich alle Daten löschen? Fortschritt und Einstellungen werden entfernt.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Lesen",
+  "menu_search": "Suchen...",
+  "menu_add_bookmark": "Lesezeichen hinzufügen",
+  "menu_bookmarks": "Lesezeichen...",
+  "search_title": "Im Buch suchen",
+  "search_placeholder": "Suchtext eingeben",
+  "search_button": "Suchen",
+  "search_results": "{0} Ergebnis(se)",
+  "search_results_truncated": "{0} von {1} Ergebnissen",
+  "search_no_results": "Keine Ergebnisse gefunden.",
+  "search_go": "Gehe zu",
+  "search_hint": "Enter zum Suchen drücken. Doppelklick auf ein Ergebnis springt zum Absatz.",
+  "bookmarks_title": "Lesezeichen",
+  "bookmarks_empty": "Keine Lesezeichen in diesem Buch.",
+  "bookmarks_added": "Lesezeichen hinzugefügt.",
+  "bookmarks_exists": "Dieser Absatz ist bereits markiert.",
+  "bookmarks_remove": "Entfernen",
+  "bookmarks_position": "{0} von {1}",
+  "bookmarks_untitled_chapter": "Kapitel ohne Titel",
+  "dialogs_voice_select_failed": "Windows hat die Aktivierung der Stimme „{0}“ abgelehnt. Die vorherige Stimme bleibt aktiv; wähle eine andere Stimme.",
+  "dialogs_voice_restore_failed": "Die gespeicherte Stimme „{0}“ ist unter Windows nicht verfügbar. Der Reader verwendet eine andere Stimme.",
+  "close": "Schließen"
 }

@@ -39,7 +39,7 @@
     "no_book_open": "열린 책이 없습니다. 파일 > EPUB 열기를 사용하여 시작하세요.",
     "save_before_exit": "종료하기 전에 진행 상황을 저장하시겠습니까?",
     "book_closed": "책이 성공적으로 닫혔습니다.",
-    "about_text": "EPUB 리더\n\n버전 1.1.2\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
+    "about_text": "EPUB 리더\n\n버전 1.2.0\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
   },
   "title": "EPUB 리더",
   "cancel": "취소",
@@ -50,5 +50,27 @@
   "ready": "준비됨",
   "delete_data_title": "데이터 삭제",
   "delete_data_msg": "모든 데이터를 삭제하시겠습니까? 읽기 진행 상황과 환경설정이 삭제됩니다.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "읽기",
+  "menu_search": "검색...",
+  "menu_add_bookmark": "책갈피 추가",
+  "menu_bookmarks": "책갈피...",
+  "search_title": "책에서 검색",
+  "search_placeholder": "검색할 텍스트 입력",
+  "search_button": "검색",
+  "search_results": "{0}개 결과",
+  "search_results_truncated": "{0} / {1}개 결과",
+  "search_no_results": "결과가 없습니다.",
+  "search_go": "이동",
+  "search_hint": "Enter를 눌러 검색합니다. 결과를 두 번 클릭하면 해당 문단으로 이동합니다.",
+  "bookmarks_title": "책갈피",
+  "bookmarks_empty": "이 책에는 책갈피가 없습니다.",
+  "bookmarks_added": "책갈피를 추가했습니다.",
+  "bookmarks_exists": "이 문단은 이미 책갈피에 있습니다.",
+  "bookmarks_remove": "삭제",
+  "bookmarks_position": "{0} / {1}",
+  "bookmarks_untitled_chapter": "제목 없는 장",
+  "dialogs_voice_select_failed": "Windows에서 음성 “{0}”을(를) 활성화하지 않았습니다. 이전 음성을 유지합니다. 다른 음성을 선택하세요.",
+  "dialogs_voice_restore_failed": "저장된 음성 “{0}”을(를) Windows에서 사용할 수 없습니다. 다른 음성을 사용합니다.",
+  "close": "닫기"
 }

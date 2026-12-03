@@ -39,7 +39,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri EPUB per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.1.2\n\nUn lettore EPUB gratuito e open source con sintesi vocale utilizzando le voci installate su Windows.\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.2.0\n\nUn lettore EPUB gratuito e open source con sintesi vocale utilizzando le voci installate su Windows.\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",
@@ -50,5 +50,27 @@
   "ready": "Pronto",
   "delete_data_title": "Elimina dati",
   "delete_data_msg": "Sei sicuro di voler eliminare tutti i dati? Il progresso e le preferenze verranno rimossi.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Lettura",
+  "menu_search": "Cerca...",
+  "menu_add_bookmark": "Aggiungi segnalibro",
+  "menu_bookmarks": "Segnalibri...",
+  "search_title": "Cerca nel libro",
+  "search_placeholder": "Digita il testo da cercare",
+  "search_button": "Cerca",
+  "search_results": "{0} risultato/i",
+  "search_results_truncated": "{0} di {1} risultati",
+  "search_no_results": "Nessun risultato trovato.",
+  "search_go": "Vai a",
+  "search_hint": "Premi Invio per cercare. Fai doppio clic su un risultato per andare al paragrafo.",
+  "bookmarks_title": "Segnalibri",
+  "bookmarks_empty": "Nessun segnalibro in questo libro.",
+  "bookmarks_added": "Segnalibro aggiunto.",
+  "bookmarks_exists": "Questo paragrafo è già contrassegnato.",
+  "bookmarks_remove": "Rimuovi",
+  "bookmarks_position": "{0} di {1}",
+  "bookmarks_untitled_chapter": "Capitolo senza titolo",
+  "dialogs_voice_select_failed": "Windows non ha consentito di attivare la voce «{0}». La voce precedente è stata mantenuta; scegline un\u0027altra.",
+  "dialogs_voice_restore_failed": "La voce salvata «{0}» non è disponibile in Windows. Il lettore userà un\u0027altra voce.",
+  "close": "Chiudi"
 }

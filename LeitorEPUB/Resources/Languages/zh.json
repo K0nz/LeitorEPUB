@@ -39,7 +39,7 @@
     "no_book_open": "未打开书籍。使用 文件 > 打开 EPUB 开始。",
     "save_before_exit": "退出前保存阅读进度？",
     "book_closed": "书籍已成功关闭。",
-    "about_text": "EPUB阅读器\n\n版本 1.1.2\n\n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。\n\nMIT许可证"
+    "about_text": "EPUB阅读器\n\n版本 1.2.0\n\n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。\n\nMIT许可证"
   },
   "title": "EPUB 阅读器",
   "cancel": "取消",
@@ -50,5 +50,27 @@
   "ready": "就绪",
   "delete_data_title": "删除数据",
   "delete_data_msg": "确定要删除所有数据吗？阅读进度和偏好设置将被删除。",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "阅读",
+  "menu_search": "搜索...",
+  "menu_add_bookmark": "添加书签",
+  "menu_bookmarks": "书签...",
+  "search_title": "在书中搜索",
+  "search_placeholder": "输入要搜索的文字",
+  "search_button": "搜索",
+  "search_results": "{0} 个结果",
+  "search_results_truncated": "{0} / {1} 个结果",
+  "search_no_results": "未找到结果。",
+  "search_go": "转到",
+  "search_hint": "按 Enter 搜索。双击结果可跳转到该段落。",
+  "bookmarks_title": "书签",
+  "bookmarks_empty": "本书没有书签。",
+  "bookmarks_added": "已添加书签。",
+  "bookmarks_exists": "该段落已添加书签。",
+  "bookmarks_remove": "删除",
+  "bookmarks_position": "{0} / {1}",
+  "bookmarks_untitled_chapter": "无标题章节",
+  "dialogs_voice_select_failed": "Windows 拒绝激活语音“{0}”。已保留之前的语音；请选择其他语音。",
+  "dialogs_voice_restore_failed": "保存的语音“{0}”在 Windows 上不可用。阅读器将使用其他语音。",
+  "close": "关闭"
 }

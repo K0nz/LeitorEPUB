@@ -3,3 +3,6 @@ obj/
 *.user
 publicacao/
 .vs/
+publish/
+*.log
+LeitorEPUB.zip

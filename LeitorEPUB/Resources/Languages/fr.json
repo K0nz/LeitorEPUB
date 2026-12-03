@@ -39,7 +39,7 @@
     "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir EPUB pour commencer.",
     "save_before_exit": "Voulez-vous enregistrer la progression avant de quitter ?",
     "book_closed": "Livre fermé avec succès.",
-    "about_text": "Lecteur EPUB\n\nVersion 1.1.2\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
+    "about_text": "Lecteur EPUB\n\nVersion 1.2.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
   },
   "title": "Lecteur EPUB",
   "cancel": "Annuler",
@@ -50,5 +50,27 @@
   "ready": "Prêt",
   "delete_data_title": "Supprimer les données",
   "delete_data_msg": "Voulez-vous vraiment supprimer toutes les données ? La progression et les préférences seront effacées.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Lecture",
+  "menu_search": "Rechercher...",
+  "menu_add_bookmark": "Ajouter un signet",
+  "menu_bookmarks": "Signets...",
+  "search_title": "Rechercher dans le livre",
+  "search_placeholder": "Saisissez le texte à rechercher",
+  "search_button": "Rechercher",
+  "search_results": "{0} résultat(s)",
+  "search_results_truncated": "{0} sur {1} résultats",
+  "search_no_results": "Aucun résultat trouvé.",
+  "search_go": "Aller à",
+  "search_hint": "Appuyez sur Entrée pour rechercher. Double-cliquez sur un résultat pour aller au paragraphe.",
+  "bookmarks_title": "Signets",
+  "bookmarks_empty": "Aucun signet dans ce livre.",
+  "bookmarks_added": "Signet ajouté.",
+  "bookmarks_exists": "Ce paragraphe est déjà marqué.",
+  "bookmarks_remove": "Supprimer",
+  "bookmarks_position": "{0} sur {1}",
+  "bookmarks_untitled_chapter": "Chapitre sans titre",
+  "dialogs_voice_select_failed": "Activation de la voix « {0} » refusée par Windows. La voix précédente a été conservée ; choisissez une autre voix.",
+  "dialogs_voice_restore_failed": "La voix enregistrée « {0} » est indisponible sous Windows. Le lecteur utilisera une autre voix.",
+  "close": "Fermer"
 }

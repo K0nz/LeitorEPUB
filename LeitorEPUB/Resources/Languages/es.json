@@ -39,7 +39,7 @@
     "no_book_open": "Ningún libro abierto. Use Archivo > Abrir EPUB para comenzar.",
     "save_before_exit": "¿Desea guardar el progreso antes de salir?",
     "book_closed": "Libro cerrado exitosamente.",
-    "about_text": "Lector EPUB\n\nVersión 1.1.2\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
+    "about_text": "Lector EPUB\n\nVersión 1.2.0\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
   },
   "title": "Lector EPUB",
   "cancel": "Cancelar",
@@ -50,5 +50,27 @@
   "ready": "Listo",
   "delete_data_title": "Borrar datos",
   "delete_data_msg": "¿Seguro que quieres borrar todos los datos? Se eliminarán el progreso y las preferencias.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Lectura",
+  "menu_search": "Buscar...",
+  "menu_add_bookmark": "Añadir marcador",
+  "menu_bookmarks": "Marcadores...",
+  "search_title": "Buscar en el libro",
+  "search_placeholder": "Escribe el texto a buscar",
+  "search_button": "Buscar",
+  "search_results": "{0} resultado(s)",
+  "search_results_truncated": "{0} de {1} resultados",
+  "search_no_results": "No se encontraron resultados.",
+  "search_go": "Ir a",
+  "search_hint": "Pulsa Enter para buscar. Haz doble clic en un resultado para ir al párrafo.",
+  "bookmarks_title": "Marcadores",
+  "bookmarks_empty": "No hay marcadores en este libro.",
+  "bookmarks_added": "Marcador añadido.",
+  "bookmarks_exists": "Este párrafo ya está marcado.",
+  "bookmarks_remove": "Quitar",
+  "bookmarks_position": "{0} de {1}",
+  "bookmarks_untitled_chapter": "Capítulo sin título",
+  "dialogs_voice_select_failed": "Windows no permitió activar la voz «{0}». Se mantuvo la voz anterior; elige otra voz.",
+  "dialogs_voice_restore_failed": "La voz guardada «{0}» no está disponible en Windows. El lector usará otra voz.",
+  "close": "Cerrar"
 }

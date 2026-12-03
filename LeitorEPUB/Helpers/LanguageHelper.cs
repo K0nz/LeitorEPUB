@@ -47,10 +47,7 @@ public class LanguageHelper
         {
             var baseDirectory = AppContext.BaseDirectory;
             if (string.IsNullOrEmpty(baseDirectory))
-            {
-                baseDirectory = Path.GetDirectoryName(
-                    System.Reflection.Assembly.GetExecutingAssembly().Location) ?? string.Empty;
-            }
+                baseDirectory = Directory.GetCurrentDirectory();
 
             var path = Path.Combine(baseDirectory, "Resources", "Languages", languageCode + ".json");
             if (!File.Exists(path))

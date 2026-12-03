@@ -39,7 +39,7 @@
     "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir EPUB para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-    "about_text": "Leitor EPUB\n\nVersão 1.1.2\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB\n\nVersão 1.2.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
   },
   "title": "Leitor EPUB",
   "cancel": "Cancelar",
@@ -50,5 +50,27 @@
   "ready": "Pronto",
   "delete_data_title": "Apagar Dados",
   "delete_data_msg": "Tem certeza que deseja apagar todos os dados? O progresso e as preferências serão removidos.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Leitura",
+  "menu_search": "Buscar...",
+  "menu_add_bookmark": "Adicionar marcador",
+  "menu_bookmarks": "Marcadores...",
+  "search_title": "Buscar no livro",
+  "search_placeholder": "Digite o texto para buscar",
+  "search_button": "Buscar",
+  "search_results": "{0} resultado(s)",
+  "search_results_truncated": "{0} de {1} resultados",
+  "search_no_results": "Nenhum resultado encontrado.",
+  "search_go": "Ir para",
+  "search_hint": "Pressione Enter para buscar. Dê um clique duplo em um resultado para ir ao parágrafo.",
+  "bookmarks_title": "Marcadores",
+  "bookmarks_empty": "Nenhum marcador neste livro.",
+  "bookmarks_added": "Marcador adicionado.",
+  "bookmarks_exists": "Este parágrafo já está marcado.",
+  "bookmarks_remove": "Remover",
+  "bookmarks_position": "{0} de {1}",
+  "bookmarks_untitled_chapter": "Capítulo sem título",
+  "dialogs_voice_select_failed": "O Windows não permitiu ativar a voz “{0}”. A voz anterior foi mantida; escolha outra voz.",
+  "dialogs_voice_restore_failed": "A voz salva “{0}” não está disponível no Windows. O leitor usará outra voz.",
+  "close": "Fechar"
 }

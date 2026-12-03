@@ -39,7 +39,7 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.1.2\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.2.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -50,5 +50,27 @@
   "ready": "Ready",
   "delete_data_title": "Delete Data",
   "delete_data_msg": "Are you sure you want to delete all data? Progress and preferences will be removed.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "Reading",
+  "menu_search": "Search...",
+  "menu_add_bookmark": "Add bookmark",
+  "menu_bookmarks": "Bookmarks...",
+  "search_title": "Search the book",
+  "search_placeholder": "Type the text to search",
+  "search_button": "Search",
+  "search_results": "{0} result(s)",
+  "search_results_truncated": "{0} of {1} results",
+  "search_no_results": "No results found.",
+  "search_go": "Go to",
+  "search_hint": "Press Enter to search. Double-click a result to jump to the paragraph.",
+  "bookmarks_title": "Bookmarks",
+  "bookmarks_empty": "No bookmarks in this book.",
+  "bookmarks_added": "Bookmark added.",
+  "bookmarks_exists": "This paragraph is already bookmarked.",
+  "bookmarks_remove": "Remove",
+  "bookmarks_position": "{0} of {1}",
+  "bookmarks_untitled_chapter": "Untitled chapter",
+  "dialogs_voice_select_failed": "Windows refused to activate the voice “{0}”. The previous voice was kept; choose another voice.",
+  "dialogs_voice_restore_failed": "The saved voice “{0}” is not available on Windows. The reader will use another voice.",
+  "close": "Close"
 }

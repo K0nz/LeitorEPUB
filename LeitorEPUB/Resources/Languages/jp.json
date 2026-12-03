@@ -39,7 +39,7 @@
     "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.1.2\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.2.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
@@ -50,5 +50,27 @@
   "ready": "準備完了",
   "delete_data_title": "データを削除",
   "delete_data_msg": "すべてのデータを削除してもよろしいですか？読書の進捗と設定が削除されます。",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "読書",
+  "menu_search": "検索...",
+  "menu_add_bookmark": "ブックマークを追加",
+  "menu_bookmarks": "ブックマーク...",
+  "search_title": "本を検索",
+  "search_placeholder": "検索するテキストを入力",
+  "search_button": "検索",
+  "search_results": "{0} 件の結果",
+  "search_results_truncated": "{0} / {1} 件の結果",
+  "search_no_results": "結果が見つかりません。",
+  "search_go": "移動",
+  "search_hint": "Enter で検索します。結果をダブルクリックするとその段落に移動します。",
+  "bookmarks_title": "ブックマーク",
+  "bookmarks_empty": "この本にはブックマークがありません。",
+  "bookmarks_added": "ブックマークを追加しました。",
+  "bookmarks_exists": "この段落はすでにブックマークされています。",
+  "bookmarks_remove": "削除",
+  "bookmarks_position": "{0} / {1}",
+  "bookmarks_untitled_chapter": "無題の章",
+  "dialogs_voice_select_failed": "Windows が音声「{0}」の有効化を拒否しました。前の音声を維持しています。別の音声を選択してください。",
+  "dialogs_voice_restore_failed": "保存された音声「{0}」は Windows で利用できません。別の音声を使用します。",
+  "close": "閉じる"
 }

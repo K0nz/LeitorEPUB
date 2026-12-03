@@ -11,14 +11,20 @@ public class SettingsService
 {
     private readonly string _progressPath;
     private readonly string _preferencesPath;
+    private readonly string _bookmarksPath;
 
     public Dictionary<string, object?> Preferences { get; private set; }
 
-    public SettingsService()
+    public SettingsService(string? appDataPath = null)
     {
-        var appData = Helpers.FileHelper.GetAppDataPath();
+        var appData = string.IsNullOrWhiteSpace(appDataPath)
+            ? Helpers.FileHelper.GetAppDataPath()
+            : appDataPath;
+        Directory.CreateDirectory(appData);
+
         _progressPath = Path.Combine(appData, "progress.json");
         _preferencesPath = Path.Combine(appData, "preferences.json");
+        _bookmarksPath = Path.Combine(appData, "bookmarks.json");
         Preferences = DefaultPreferences();
         LoadPreferences();
     }
@@ -119,6 +125,54 @@ public class SettingsService
         }
     }
 
+    public List<Bookmark> LoadBookmarks(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(_bookmarksPath))
+                return new List<Bookmark>();
+
+            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var json = File.ReadAllText(_bookmarksPath);
+            var data = JsonConvert.DeserializeObject<Dictionary<string, List<Bookmark>>>(json);
+            return data != null && data.TryGetValue(hash, out var bookmarks) && bookmarks != null
+                ? bookmarks
+                : new List<Bookmark>();
+        }
+        catch
+        {
+            return new List<Bookmark>();
+        }
+    }
+
+    public bool SaveBookmarks(string filePath, IEnumerable<Bookmark> bookmarks)
+    {
+        try
+        {
+            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            Dictionary<string, List<Bookmark>> data;
+
+            if (File.Exists(_bookmarksPath))
+            {
+                var json = File.ReadAllText(_bookmarksPath);
+                data = JsonConvert.DeserializeObject<Dictionary<string, List<Bookmark>>>(json)
+                       ?? new Dictionary<string, List<Bookmark>>();
+            }
+            else
+            {
+                data = new Dictionary<string, List<Bookmark>>();
+            }
+
+            data[hash] = bookmarks?.OrderBy(b => b.GlobalIndex).ToList() ?? new List<Bookmark>();
+            WriteAtomic(_bookmarksPath, JsonConvert.SerializeObject(data, Formatting.Indented));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public bool DeleteAllData()
     {
         var success = true;
@@ -127,6 +181,7 @@ public class SettingsService
         {
             if (File.Exists(_progressPath)) File.Delete(_progressPath);
             if (File.Exists(_preferencesPath)) File.Delete(_preferencesPath);
+            if (File.Exists(_bookmarksPath)) File.Delete(_bookmarksPath);
         }
         catch
         {

@@ -39,7 +39,7 @@
     "no_book_open": "कोई पुस्तक नहीं खुली है। शुरू करने के लिए फ़ाइल > EPUB खोलें का उपयोग करें।",
     "save_before_exit": "बाहर निकलने से पहले प्रगति सहेजें?",
     "book_closed": "पुस्तक सफलतापूर्वक बंद की गई।",
-    "about_text": "EPUB रीडर\n\nसंस्करण 1.1.2\n\nWindows में स्थापित आवाज़ों का उपयोग करके टेक्स्ट-टू-स्पीच वाला एक मुफ्त और खुला स्रोत EPUB रीडर।\n\nMIT लाइसेंस"
+    "about_text": "EPUB रीडर\n\nसंस्करण 1.2.0\n\nWindows में स्थापित आवाज़ों का उपयोग करके टेक्स्ट-टू-स्पीच वाला एक मुफ्त और खुला स्रोत EPUB रीडर।\n\nMIT लाइसेंस"
   },
   "title": "EPUB रीडर",
   "cancel": "रद्द करें",
@@ -50,5 +50,27 @@
   "ready": "तैयार",
   "delete_data_title": "डेटा हटाएं",
   "delete_data_msg": "क्या आप वाकई सारा डेटा हटाना चाहते हैं? प्रगति और प्राथमिकताएं हटा दी जाएंगी।",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "पढ़ना",
+  "menu_search": "खोजें...",
+  "menu_add_bookmark": "बुकमार्क जोड़ें",
+  "menu_bookmarks": "बुकमार्क...",
+  "search_title": "किताब में खोजें",
+  "search_placeholder": "खोजने के लिए टेक्स्ट लिखें",
+  "search_button": "खोजें",
+  "search_results": "{0} परिणाम",
+  "search_results_truncated": "{0} में से {1} परिणाम",
+  "search_no_results": "कोई परिणाम नहीं मिला।",
+  "search_go": "यहाँ जाएँ",
+  "search_hint": "खोजने के लिए Enter दबाएँ। पैराग्राफ पर जाने के लिए किसी परिणाम पर डबल-क्लिक करें।",
+  "bookmarks_title": "बुकमार्क",
+  "bookmarks_empty": "इस किताब में कोई बुकमार्क नहीं है।",
+  "bookmarks_added": "बुकमार्क जोड़ा गया।",
+  "bookmarks_exists": "यह पैराग्राफ पहले से बुकमार्क है।",
+  "bookmarks_remove": "हटाएँ",
+  "bookmarks_position": "{0} में से {1}",
+  "bookmarks_untitled_chapter": "बिना शीर्षक वाला अध्याय",
+  "dialogs_voice_select_failed": "Windows ने आवाज़ “{0}” सक्रिय नहीं होने दी। पिछली आवाज़ रखी गई है; दूसरी आवाज़ चुनें।",
+  "dialogs_voice_restore_failed": "सहेजी गई आवाज़ “{0}” Windows पर उपलब्ध नहीं है। रीडर दूसरी आवाज़ का उपयोग करेगा।",
+  "close": "बंद करें"
 }

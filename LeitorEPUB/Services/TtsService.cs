@@ -4,6 +4,7 @@ using System.Linq;
 using System.Speech.Synthesis;
 using System.Threading;
 using System.Threading.Tasks;
+using LeitorEPUB.Helpers;
 
 namespace LeitorEPUB.Services;
 
@@ -26,6 +27,8 @@ public class TtsService
 
     public List<VoiceInfo> AvailableVoices { get; private set; } = new();
     public string CurrentVoice { get; private set; } = string.Empty;
+    public string CurrentVoiceName { get; private set; } = string.Empty;
+    public string LastVoiceError { get; private set; } = string.Empty;
     public double Speed { get; private set; } = 1.0;
     public string CurrentLanguage { get; private set; } = "pt";
     public string InitializationError { get; private set; } = string.Empty;
@@ -55,13 +58,13 @@ public class TtsService
 
             var allVoices = _synthesizer.GetInstalledVoices();
             AvailableVoices = allVoices
+                .Where(v => v != null && v.Enabled && v.VoiceInfo != null)
                 .Select(v => v.VoiceInfo)
-                .Where(v => v != null)
                 .ToList();
 
             if (AvailableVoices.Count == 0)
             {
-                InitializationError = "Nenhuma voz instalada no Windows.";
+                InitializationError = "Nenhuma voz habilitada no Windows.";
                 _synthesizer.Dispose();
                 _synthesizer = null;
                 return;
@@ -69,6 +72,7 @@ public class TtsService
 
             _synthesizer.SpeakCompleted += OnSpeakCompleted;
             _synthesizer.SelectVoice(AvailableVoices[0].Name);
+            CurrentVoiceName = AvailableVoices[0].Name;
             CurrentVoice = VoiceLabel(AvailableVoices[0]);
         }
         catch (Exception ex)
@@ -299,10 +303,21 @@ public class TtsService
         IsPlaying = false;
     }
 
+    /// <summary>
+    /// Ativa exatamente a voz pedida. Se o Windows recusar, devolve false e
+    /// mantém a voz anterior; nunca troca silenciosamente por outra.
+    /// </summary>
     public bool SetVoice(VoiceInfo voiceInfo)
     {
         if (_synthesizer == null || voiceInfo == null)
             return false;
+
+        var voiceName = ResolveVoiceName(voiceInfo);
+        if (string.IsNullOrEmpty(voiceName))
+        {
+            LastVoiceError = "A voz não possui um nome válido.";
+            return false;
+        }
 
         CancelSpeech();
 
@@ -310,64 +325,68 @@ public class TtsService
         {
             try
             {
-                if (!string.IsNullOrEmpty(voiceInfo.Name))
-                {
-                    _synthesizer.SelectVoice(voiceInfo.Name);
-                }
-                else
-                {
-                    var match = AvailableVoices.FirstOrDefault(v =>
-                        v.Description == voiceInfo.Description && !string.IsNullOrEmpty(v.Name));
-                    if (match == null)
-                        return false;
-
-                    _synthesizer.SelectVoice(match.Name);
-                }
-
-                CurrentVoice = VoiceLabel(voiceInfo);
-                return true;
+                _synthesizer.SelectVoice(voiceName);
             }
-            catch
+            catch (Exception ex)
             {
-                try
-                {
-                    _synthesizer.SelectVoiceByHints(voiceInfo.Gender, voiceInfo.Age, 0, voiceInfo.Culture);
-                    CurrentVoice = VoiceLabel(voiceInfo);
-                    return true;
-                }
-                catch
-                {
-                    return false;
-                }
+                LastVoiceError = ex.Message;
+                return false;
             }
+
+            var active = AvailableVoices.FirstOrDefault(v =>
+                string.Equals(v.Name, voiceName, StringComparison.OrdinalIgnoreCase));
+
+            CurrentVoiceName = voiceName;
+            CurrentVoice = VoiceLabel(active ?? voiceInfo);
+            LastVoiceError = string.Empty;
+            return true;
         }
+    }
+
+    private string? ResolveVoiceName(VoiceInfo voiceInfo)
+    {
+        if (!string.IsNullOrWhiteSpace(voiceInfo.Name))
+            return voiceInfo.Name;
+
+        var match = AvailableVoices.FirstOrDefault(v =>
+            !string.IsNullOrWhiteSpace(v.Name) &&
+            string.Equals(v.Description, voiceInfo.Description, StringComparison.Ordinal));
+        return match?.Name;
     }
 
     public bool SetVoiceByDescription(string description)
     {
         var voice = AvailableVoices.FirstOrDefault(v =>
-            v.Description == description || v.Name == description);
+            string.Equals(v.Name, description, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(v.Description, description, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(VoiceLabel(v), description, StringComparison.OrdinalIgnoreCase));
 
         return voice != null && SetVoice(voice);
     }
 
     public string? SelectVoiceForLanguage(string languageCode)
     {
-        CurrentLanguage = languageCode;
         if (AvailableVoices.Count == 0)
             return null;
 
-        var voice = FindBestVoice(languageCode);
-        if (voice == null)
-            return null;
+        // Tenta todas as vozes do idioma. Assim uma voz quebrada do Windows
+        // não impede o aplicativo de usar outra voz compatível.
+        foreach (var voice in FindVoicesForLanguage(languageCode))
+        {
+            if (!SetVoice(voice))
+                continue;
 
-        return SetVoice(voice) ? VoiceLabel(voice) : null;
+            CurrentLanguage = languageCode;
+            return CurrentVoice;
+        }
+
+        return null;
     }
 
-    private VoiceInfo? FindBestVoice(string languageCode)
+    private List<VoiceInfo> FindVoicesForLanguage(string languageCode)
     {
         if (string.IsNullOrWhiteSpace(languageCode))
-            return null;
+            return new List<VoiceInfo>();
 
         var matchingVoices = AvailableVoices
             .Where(v => string.Equals(v.Culture.TwoLetterISOLanguageName, languageCode,
@@ -382,10 +401,9 @@ public class TtsService
                 .ToList();
         }
 
-        // Sem voz no idioma do livro, devolve null para a interface avisar.
-        // Antes caía silenciosamente para uma voz inglesa.
+        // Sem voz no idioma do livro, devolve vazio para a interface avisar.
         if (matchingVoices.Count == 0)
-            return null;
+            return matchingVoices;
 
         var female = matchingVoices.FirstOrDefault(v =>
             v.Gender == VoiceGender.Female ||
@@ -394,13 +412,19 @@ public class TtsService
             (v.Description?.Contains("Let", StringComparison.OrdinalIgnoreCase) ?? false) ||
             (v.Name?.Contains("Let", StringComparison.OrdinalIgnoreCase) ?? false));
 
-        return female ?? matchingVoices[0];
+        if (female == null)
+            return matchingVoices;
+
+        return new[] { female }
+            .Concat(matchingVoices.Where(v => !ReferenceEquals(v, female)))
+            .ToList();
     }
 
     public string GetCurrentVoiceLanguageCode()
     {
         var voice = AvailableVoices.FirstOrDefault(v =>
-            VoiceLabel(v) == CurrentVoice);
+            string.Equals(v.Name, CurrentVoiceName, StringComparison.OrdinalIgnoreCase))
+            ?? AvailableVoices.FirstOrDefault(v => VoiceLabel(v) == CurrentVoice);
 
         if (voice == null)
             return "en";
@@ -519,7 +543,7 @@ public class TtsService
     }
 
     private static string VoiceLabel(VoiceInfo voice) =>
-        voice.Description ?? voice.Name ?? "Desconhecida";
+        VoiceHelper.GetLabel(voice);
 
     private static int RateFromSpeed(double speed) =>
         Math.Clamp((int)Math.Round((speed - 1) * 10), -10, 10);

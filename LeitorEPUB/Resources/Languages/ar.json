@@ -39,7 +39,7 @@
     "no_book_open": "لا يوجد كتاب مفتوح. استخدم ملف > فتح EPUB للبدء.",
     "save_before_exit": "هل تريد حفظ التقدم قبل الخروج؟",
     "book_closed": "تم إغلاق الكتاب بنجاح.",
-    "about_text": "قارئ EPUB\n\nالإصدار 1.1.2\n\nقارئ EPUB مجاني ومفتوح المصدر مع تحويل النص إلى كلام باستخدام الأصوات المثبتة في Windows.\n\nرخصة MIT"
+    "about_text": "قارئ EPUB\n\nالإصدار 1.2.0\n\nقارئ EPUB مجاني ومفتوح المصدر مع تحويل النص إلى كلام باستخدام الأصوات المثبتة في Windows.\n\nرخصة MIT"
   },
   "title": "قارئ EPUB",
   "cancel": "إلغاء",
@@ -50,5 +50,27 @@
   "ready": "جاهز",
   "delete_data_title": "حذف البيانات",
   "delete_data_msg": "هل أنت متأكد من حذف جميع البيانات؟ سيتم حذف التقدم والتفضيلات.",
-  "paragraph_position": "{0}/{1} ({2}) - {3}"
+  "paragraph_position": "{0}/{1} ({2}) - {3}",
+  "menu_reading": "القراءة",
+  "menu_search": "بحث...",
+  "menu_add_bookmark": "إضافة علامة مرجعية",
+  "menu_bookmarks": "العلامات المرجعية...",
+  "search_title": "البحث في الكتاب",
+  "search_placeholder": "اكتب النص المراد البحث عنه",
+  "search_button": "بحث",
+  "search_results": "{0} نتيجة",
+  "search_results_truncated": "{0} من {1} نتيجة",
+  "search_no_results": "لم يتم العثور على نتائج.",
+  "search_go": "انتقال إلى",
+  "search_hint": "اضغط Enter للبحث. انقر نقرًا مزدوجًا على نتيجة للانتقال إلى الفقرة.",
+  "bookmarks_title": "العلامات المرجعية",
+  "bookmarks_empty": "لا توجد علامات مرجعية في هذا الكتاب.",
+  "bookmarks_added": "تمت إضافة العلامة المرجعية.",
+  "bookmarks_exists": "هذه الفقرة محفوظة بالفعل.",
+  "bookmarks_remove": "إزالة",
+  "bookmarks_position": "{0} من {1}",
+  "bookmarks_untitled_chapter": "فصل بلا عنوان",
+  "dialogs_voice_select_failed": "رفض Windows تفعيل الصوت «{0}». تم الاحتفاظ بالصوت السابق؛ اختر صوتًا آخر.",
+  "dialogs_voice_restore_failed": "الصوت المحفوظ «{0}» غير متاح في Windows. سيستخدم القارئ صوتًا آخر.",
+  "close": "إغلاق"
 }

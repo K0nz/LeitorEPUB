@@ -1,12 +1,44 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Speech.Synthesis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using LeitorEPUB.Helpers;
 using LeitorEPUB.Services;
 
 namespace LeitorEPUB.Views;
+
+public sealed class VoiceOption
+{
+    public VoiceOption(VoiceInfo voice)
+    {
+        Voice = voice;
+    }
+
+    public VoiceInfo Voice { get; }
+
+    public string DisplayName => VoiceHelper.GetLabel(Voice);
+
+    public string Details
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(Voice.Name) &&
+                !string.Equals(Voice.Name, DisplayName, StringComparison.OrdinalIgnoreCase))
+            {
+                parts.Add(Voice.Name);
+            }
+
+            if (!string.IsNullOrWhiteSpace(Voice.Culture?.DisplayName))
+                parts.Add(Voice.Culture.DisplayName);
+
+            return string.Join(" · ", parts);
+        }
+    }
+}
 
 public partial class VoiceSelectionDialog : Window
 {
@@ -22,17 +54,18 @@ public partial class VoiceSelectionDialog : Window
 
         _allVoices = voices ?? new List<VoiceInfo>();
 
-        // Popula a lista com todas as vozes
         RefreshList(_allVoices);
 
-        // Seleciona a voz atual, se existir
         if (currentVoice != null)
         {
             for (int i = 0; i < VoiceListBox.Items.Count; i++)
             {
-                var v = (VoiceInfo)VoiceListBox.Items[i];
-                if ((v.Description != null && v.Description == currentVoice.Description) ||
-                    (v.Name != null && v.Name == currentVoice.Name))
+                if (VoiceListBox.Items[i] is not VoiceOption option)
+                    continue;
+
+                if (string.Equals(option.Voice.Name, currentVoice.Name, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(option.DisplayName, VoiceHelper.GetLabel(currentVoice),
+                        StringComparison.OrdinalIgnoreCase))
                 {
                     VoiceListBox.SelectedIndex = i;
                     VoiceListBox.ScrollIntoView(VoiceListBox.Items[i]);
@@ -41,32 +74,28 @@ public partial class VoiceSelectionDialog : Window
             }
         }
 
-        // Se nada selecionado, seleciona a primeira voz
         if (VoiceListBox.SelectedIndex < 0 && VoiceListBox.Items.Count > 0)
-        {
             VoiceListBox.SelectedIndex = 0;
-        }
 
-        // Foco no campo de filtro
         Loaded += (s, e) => FilterTextBox.Focus();
     }
 
     private void RefreshList(List<VoiceInfo> voices)
     {
-        // Ordena por descrição para facilitar a busca
-        var sorted = voices
-            .OrderBy(v => (v.Description ?? v.Name ?? "").ToLower())
+        var selected = (VoiceListBox.SelectedItem as VoiceOption)?.Voice;
+
+        var options = voices
+            .Select(v => new VoiceOption(v))
+            .OrderBy(o => o.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-        var selected = VoiceListBox.SelectedItem as VoiceInfo;
-
         VoiceListBox.ItemsSource = null;
-        VoiceListBox.ItemsSource = sorted;
+        VoiceListBox.ItemsSource = options;
 
         if (selected != null)
         {
-            var match = sorted.FirstOrDefault(v =>
-                v.Description == selected.Description && v.Name == selected.Name);
+            var match = options.FirstOrDefault(o =>
+                string.Equals(o.Voice.Name, selected.Name, StringComparison.OrdinalIgnoreCase));
             if (match != null)
                 VoiceListBox.SelectedItem = match;
         }
@@ -79,36 +108,35 @@ public partial class VoiceSelectionDialog : Window
         if (_allVoices == null)
             return;
 
-        var filter = FilterTextBox.Text.ToLower().Trim();
+        var filter = FilterTextBox.Text.ToLowerInvariant().Trim();
 
         if (string.IsNullOrEmpty(filter))
         {
             RefreshList(_allVoices);
+            return;
         }
-        else
-        {
-            var filtered = _allVoices.Where(v =>
-            {
-                var desc = (v.Description ?? "").ToLower();
-                var name = (v.Name ?? "").ToLower();
-                var culture = v.Culture?.EnglishName?.ToLower() ?? "";
-                var lang = v.Culture?.NativeName?.ToLower() ?? "";
-                
-                return desc.Contains(filter) || 
-                       name.Contains(filter) || 
-                       culture.Contains(filter) ||
-                       lang.Contains(filter);
-            }).ToList();
 
-            RefreshList(filtered);
-        }
+        var filtered = _allVoices.Where(v =>
+        {
+            var label = VoiceHelper.GetLabel(v).ToLowerInvariant();
+            var name = (v.Name ?? string.Empty).ToLowerInvariant();
+            var culture = v.Culture?.EnglishName?.ToLowerInvariant() ?? string.Empty;
+            var lang = v.Culture?.NativeName?.ToLowerInvariant() ?? string.Empty;
+
+            return label.Contains(filter) ||
+                   name.Contains(filter) ||
+                   culture.Contains(filter) ||
+                   lang.Contains(filter);
+        }).ToList();
+
+        RefreshList(filtered);
     }
 
     private void VoiceListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (VoiceListBox.SelectedItem is VoiceInfo voice)
+        if (VoiceListBox.SelectedItem is VoiceOption option)
         {
-            SelectedVoice = voice;
+            SelectedVoice = option.Voice;
             DialogResult = true;
             Close();
         }
@@ -116,9 +144,9 @@ public partial class VoiceSelectionDialog : Window
 
     private void OkButton_Click(object sender, RoutedEventArgs e)
     {
-        if (VoiceListBox.SelectedItem is VoiceInfo voice)
+        if (VoiceListBox.SelectedItem is VoiceOption option)
         {
-            SelectedVoice = voice;
+            SelectedVoice = option.Voice;
             DialogResult = true;
             Close();
         }
