@@ -5,7 +5,8 @@
     "close_epub": "EPUB schließen",
     "exit": "Beenden",
     "settings": "Einstellungen",
-    "about": "Über"
+    "about": "Über",
+    "delete_data": "Daten löschen"
   },
   "settings": {
     "voice": "Stimme",
@@ -38,6 +39,16 @@
     "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > EPUB öffnen zum Starten.",
     "save_before_exit": "Möchten Sie den Fortschritt vor dem Beenden speichern?",
     "book_closed": "Buch erfolgreich geschlossen.",
-    "about_text": "EPUB-Reader`n`nVersion 1.1.2`n`nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.`n`nMIT-Lizenz"
-  }
+    "about_text": "EPUB-Reader\n\nVersion 1.1.2\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
+  },
+  "title": "EPUB-Leser",
+  "cancel": "Abbrechen",
+  "end_of_book": "Ende des Buches.",
+  "end_title": "Lesen beendet",
+  "error": "Fehler",
+  "no_content": "Diese EPUB-Datei konnte nicht geöffnet werden. Es wurde kein Text gefunden.",
+  "ready": "Bereit",
+  "delete_data_title": "Daten löschen",
+  "delete_data_msg": "Möchten Sie wirklich alle Daten löschen? Fortschritt und Einstellungen werden entfernt.",
+  "paragraph_position": "{0}/{1} ({2}) - {3}"
 }

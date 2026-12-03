@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -9,95 +10,114 @@ namespace LeitorEPUB.Helpers;
 public class LanguageHelper
 {
     private Dictionary<string, string> _strings = new();
+    private Dictionary<string, string> _fallbackStrings = new();
     private string _currentLanguage = "pt";
-    
+
     public string CurrentLanguage => _currentLanguage;
 
     public LanguageHelper()
     {
-        LoadLanguage("pt");
+        TryLoadLanguage("pt", out var fallback);
+        _fallbackStrings = fallback;
+        _strings = new Dictionary<string, string>(fallback);
     }
 
-    public void LoadLanguage(string languageCode)
+    /// <summary>
+    /// Carrega um idioma. Retorna false e mantém o idioma atual se o arquivo
+    /// estiver ausente ou inválido, em vez de derrubar o aplicativo.
+    /// </summary>
+    public bool LoadLanguage(string languageCode)
     {
-        var exeDir = AppContext.BaseDirectory;
-        if (string.IsNullOrEmpty(exeDir))
-            exeDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? "";
-        
-        var path = Path.Combine(exeDir, "Resources", "Languages", languageCode + ".json");
-        
-        if (!File.Exists(path))
+        if (string.IsNullOrWhiteSpace(languageCode))
+            return false;
+
+        if (!TryLoadLanguage(languageCode, out var strings))
+            return false;
+
+        _strings = strings;
+        _currentLanguage = languageCode;
+        return true;
+    }
+
+    private static bool TryLoadLanguage(string languageCode, out Dictionary<string, string> strings)
+    {
+        strings = new Dictionary<string, string>();
+
+        try
         {
-            path = Path.Combine(Directory.GetCurrentDirectory(), "Resources", "Languages", languageCode + ".json");
-        }
-        
-        if (File.Exists(path))
-        {
+            var baseDirectory = AppContext.BaseDirectory;
+            if (string.IsNullOrEmpty(baseDirectory))
+            {
+                baseDirectory = Path.GetDirectoryName(
+                    System.Reflection.Assembly.GetExecutingAssembly().Location) ?? string.Empty;
+            }
+
+            var path = Path.Combine(baseDirectory, "Resources", "Languages", languageCode + ".json");
+            if (!File.Exists(path))
+                path = Path.Combine(Directory.GetCurrentDirectory(), "Resources", "Languages", languageCode + ".json");
+
+            if (!File.Exists(path))
+                return false;
+
             var json = File.ReadAllText(path);
             var token = JToken.Parse(json);
-            
-            if (token is JObject jObject)
+
+            if (token is not JObject jObject)
+                return false;
+
+            var isHierarchical = jObject.Properties().Any(p => p.Value is JObject);
+            if (isHierarchical)
             {
-                // Verifica se é formato hierárquico (tem objetos aninhados) ou plano
-                bool isHierarchical = false;
-                foreach (var prop in jObject.Properties())
-                {
-                    if (prop.Value is JObject)
-                    {
-                        isHierarchical = true;
-                        break;
-                    }
-                }
-                
-                if (isHierarchical)
-                {
-                    // Formato hierárquico: achata as chaves
-                    _strings = new Dictionary<string, string>();
-                    FlattenJson(jObject, "");
-                }
-                else
-                {
-                    // Formato plano (compatível com versão anterior)
-                    var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
-                    if (data != null)
-                    {
-                        _strings = data;
-                    }
-                }
+                FlattenJson(jObject, string.Empty, strings);
             }
-            
-            _currentLanguage = languageCode;
+            else
+            {
+                var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+                if (data == null)
+                    return false;
+
+                strings = data;
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 
-    private void FlattenJson(JObject obj, string prefix)
+    private static void FlattenJson(JObject obj, string prefix, Dictionary<string, string> target)
     {
         foreach (var property in obj.Properties())
         {
             var key = string.IsNullOrEmpty(prefix) ? property.Name : $"{prefix}_{property.Name}";
-            
-            if (property.Value is JObject nestedObj)
+
+            if (property.Value is JObject nestedObject)
             {
-                FlattenJson(nestedObj, key);
+                FlattenJson(nestedObject, key, target);
             }
-            else if (property.Value is JValue jValue)
+            else if (property.Value is JValue value)
             {
-                _strings[key] = jValue.Value?.ToString() ?? "";
+                target[key] = value.Value?.ToString() ?? string.Empty;
             }
         }
     }
 
     public string T(string key, params object[] args)
     {
-        if (_strings == null || !_strings.ContainsKey(key))
-            return key;
-        
-        var text = _strings[key];
+        var text = _strings.TryGetValue(key, out var value)
+            ? value
+            : _fallbackStrings.TryGetValue(key, out var fallback)
+                ? fallback
+                : key;
+
         if (args != null && args.Length > 0)
         {
             try { return string.Format(text, args); }
             catch { return text; }
         }
+
         return text;
     }
 }

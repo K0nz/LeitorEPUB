@@ -1,36 +1,26 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Speech.Synthesis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
+using LeitorEPUB.Services;
 
 namespace LeitorEPUB.Views;
 
 public partial class VoiceSelectionDialog : Window
 {
-    private List<VoiceInfo> _allVoices;
+    private readonly List<VoiceInfo> _allVoices;
     public VoiceInfo? SelectedVoice { get; private set; }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     public VoiceSelectionDialog(List<VoiceInfo> voices, VoiceInfo? currentVoice)
     {
         InitializeComponent();
 
-        // Corrige a barra de título branca (Bug #2)
-        this.SourceInitialized += (s, e) =>
-        {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            int useDarkMode = 1;
-            // DWMWA_USE_IMMERSIVE_DARK_MODE = 20 (Windows 10 20H1+)
-            DwmSetWindowAttribute(hwnd, 20, ref useDarkMode, sizeof(int));
-        };
+        // Acompanha o tema atual em vez de forçar sempre a barra escura.
+        SourceInitialized += (s, e) => ThemeService.ApplyTitleBarTheme(this);
 
-        _allVoices = voices;
+        _allVoices = voices ?? new List<VoiceInfo>();
 
         // Popula a lista com todas as vozes
         RefreshList(_allVoices);
@@ -68,12 +58,27 @@ public partial class VoiceSelectionDialog : Window
             .OrderBy(v => (v.Description ?? v.Name ?? "").ToLower())
             .ToList();
 
+        var selected = VoiceListBox.SelectedItem as VoiceInfo;
+
         VoiceListBox.ItemsSource = null;
         VoiceListBox.ItemsSource = sorted;
+
+        if (selected != null)
+        {
+            var match = sorted.FirstOrDefault(v =>
+                v.Description == selected.Description && v.Name == selected.Name);
+            if (match != null)
+                VoiceListBox.SelectedItem = match;
+        }
     }
 
     private void FilterTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        // O evento pode disparar durante o InitializeComponent, antes de a
+        // lista de vozes ser atribuída.
+        if (_allVoices == null)
+            return;
+
         var filter = FilterTextBox.Text.ToLower().Trim();
 
         if (string.IsNullOrEmpty(filter))

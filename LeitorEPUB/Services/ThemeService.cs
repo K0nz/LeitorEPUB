@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
@@ -45,14 +45,14 @@ public static class ThemeService
 
     public static void ApplyTitleBarTheme(Window window)
     {
-        if (!IsDarkMode) return;
-
         try
         {
             var helper = new System.Windows.Interop.WindowInteropHelper(window);
             var hwnd = helper.EnsureHandle();
 
-            int useDarkMode = 1;
+            // Precisa enviar 0 no tema claro também; antes a barra ficava
+            // escura até reiniciar o aplicativo depois de trocar o tema.
+            int useDarkMode = IsDarkMode ? 1 : 0;
             int result = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE,
                 ref useDarkMode, sizeof(int));
             if (result != 0)

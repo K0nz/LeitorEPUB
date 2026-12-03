@@ -5,7 +5,8 @@
     "close_epub": "EPUBを閉じる",
     "exit": "終了",
     "settings": "設定",
-    "about": "について"
+    "about": "について",
+    "delete_data": "データを削除"
   },
   "settings": {
     "voice": "音声",
@@ -38,6 +39,16 @@
     "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー`n`nバージョン 1.1.2`n`nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。`n`nMITライセンス"
-  }
+    "about_text": "EPUBリーダー\n\nバージョン 1.1.2\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+  },
+  "title": "EPUB リーダー",
+  "cancel": "キャンセル",
+  "end_of_book": "本の終わりです。",
+  "end_title": "読書完了",
+  "error": "エラー",
+  "no_content": "この EPUB を開けませんでした。テキストが見つかりません。",
+  "ready": "準備完了",
+  "delete_data_title": "データを削除",
+  "delete_data_msg": "すべてのデータを削除してもよろしいですか？読書の進捗と設定が削除されます。",
+  "paragraph_position": "{0}/{1} ({2}) - {3}"
 }

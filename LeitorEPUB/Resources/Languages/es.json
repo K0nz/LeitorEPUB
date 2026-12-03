@@ -5,7 +5,8 @@
     "close_epub": "Cerrar EPUB",
     "exit": "Salir",
     "settings": "Configuración",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "delete_data": "Borrar datos"
   },
   "settings": {
     "voice": "Voz",
@@ -38,6 +39,16 @@
     "no_book_open": "Ningún libro abierto. Use Archivo > Abrir EPUB para comenzar.",
     "save_before_exit": "¿Desea guardar el progreso antes de salir?",
     "book_closed": "Libro cerrado exitosamente.",
-    "about_text": "Lector EPUB`n`nVersión 1.1.2`n`nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.`n`nLicencia MIT"
-  }
+    "about_text": "Lector EPUB\n\nVersión 1.1.2\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
+  },
+  "title": "Lector EPUB",
+  "cancel": "Cancelar",
+  "end_of_book": "Fin del libro.",
+  "end_title": "Lectura terminada",
+  "error": "Error",
+  "no_content": "No se pudo abrir este EPUB. No se encontró texto.",
+  "ready": "Listo",
+  "delete_data_title": "Borrar datos",
+  "delete_data_msg": "¿Seguro que quieres borrar todos los datos? Se eliminarán el progreso y las preferencias.",
+  "paragraph_position": "{0}/{1} ({2}) - {3}"
 }

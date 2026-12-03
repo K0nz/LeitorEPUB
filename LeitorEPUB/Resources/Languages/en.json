@@ -5,7 +5,8 @@
     "close_epub": "Close EPUB",
     "exit": "Exit",
     "settings": "Settings",
-    "about": "About"
+    "about": "About",
+    "delete_data": "Delete Data"
   },
   "settings": {
     "voice": "Voice",
@@ -38,5 +39,16 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader`n`nVersion 1.1.2`n`nA free and open source EPUB reader with text-to-speech using Windows installed voices.`n`nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.1.2\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+  },
+  "title": "EPUB Reader",
+  "cancel": "Cancel",
+  "end_of_book": "End of book.",
+  "end_title": "Reading finished",
+  "error": "Error",
+  "no_content": "Could not open this EPUB. No text was found.",
+  "ready": "Ready",
+  "delete_data_title": "Delete Data",
+  "delete_data_msg": "Are you sure you want to delete all data? Progress and preferences will be removed.",
+  "paragraph_position": "{0}/{1} ({2}) - {3}"
 }

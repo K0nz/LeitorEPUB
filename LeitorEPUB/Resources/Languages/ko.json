@@ -5,7 +5,8 @@
     "close_epub": "EPUB 닫기",
     "exit": "종료",
     "settings": "설정",
-    "about": "정보"
+    "about": "정보",
+    "delete_data": "데이터 삭제"
   },
   "settings": {
     "voice": "음성",
@@ -38,6 +39,16 @@
     "no_book_open": "열린 책이 없습니다. 파일 > EPUB 열기를 사용하여 시작하세요.",
     "save_before_exit": "종료하기 전에 진행 상황을 저장하시겠습니까?",
     "book_closed": "책이 성공적으로 닫혔습니다.",
-    "about_text": "EPUB 리더`n`n버전 1.1.2`n`nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.`n`nMIT 라이선스"
-  }
+    "about_text": "EPUB 리더\n\n버전 1.1.2\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
+  },
+  "title": "EPUB 리더",
+  "cancel": "취소",
+  "end_of_book": "책의 끝입니다.",
+  "end_title": "읽기 완료",
+  "error": "오류",
+  "no_content": "이 EPUB을 열 수 없습니다. 텍스트를 찾지 못했습니다.",
+  "ready": "준비됨",
+  "delete_data_title": "데이터 삭제",
+  "delete_data_msg": "모든 데이터를 삭제하시겠습니까? 읽기 진행 상황과 환경설정이 삭제됩니다.",
+  "paragraph_position": "{0}/{1} ({2}) - {3}"
 }
