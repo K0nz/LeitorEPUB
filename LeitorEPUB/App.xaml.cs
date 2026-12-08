@@ -1,7 +1,7 @@
 ﻿using System;
-using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using LeitorEPUB.Helpers;
 
 namespace LeitorEPUB;
 
@@ -14,25 +14,22 @@ public partial class App : Application
     {
         base.OnStartup(e);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
+
+        var window = new MainWindow();
+        MainWindow = window;
+
+        // "Abrir com" do Explorer entrega o caminho em e.Args. A abertura
+        // espera o Loaded para não competir com a restauração de velocidade.
+        var initialFile = FileDropHelper.GetFirstEpubPath(e.Args);
+        if (initialFile != null)
+            window.Loaded += (s, args) => window.OpenFromShell(initialFile);
+
+        window.Show();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        try
-        {
-            var directory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "LeitorEPUB");
-
-            Directory.CreateDirectory(directory);
-            File.AppendAllText(
-                Path.Combine(directory, "error.log"),
-                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {e.Exception}{Environment.NewLine}{Environment.NewLine}");
-        }
-        catch
-        {
-            // O log é opcional; nunca deve esconder o erro original.
-        }
+        AppLog.Write(e.Exception.ToString());
 
         MessageBox.Show(
             "Ocorreu um erro inesperado no Leitor EPUB. O aplicativo será fechado.\n\n" +

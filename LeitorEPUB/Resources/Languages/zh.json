@@ -39,7 +39,7 @@
     "no_book_open": "未打开书籍。使用 文件 > 打开 EPUB 开始。",
     "save_before_exit": "退出前保存阅读进度？",
     "book_closed": "书籍已成功关闭。",
-    "about_text": "EPUB阅读器\n\n版本 1.2.0\n\n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。\n\nMIT许可证"
+    "about_text": "EPUB阅读器\n\n版本 1.3.0\n\n一款免费开源的EPUB阅读器，使用Windows安装的语音进行文字转语音。\n\nMIT许可证"
   },
   "title": "EPUB 阅读器",
   "cancel": "取消",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "无标题章节",
   "dialogs_voice_select_failed": "Windows 拒绝激活语音“{0}”。已保留之前的语音；请选择其他语音。",
   "dialogs_voice_restore_failed": "保存的语音“{0}”在 Windows 上不可用。阅读器将使用其他语音。",
-  "close": "关闭"
+  "open_filter": "EPUB|*.epub|所有文件|*.*",
+  "open_error": "无法打开此 EPUB。",
+  "tts_unavailable": "无法启动语音朗读。",
+  "close": "关闭",
+  "menu_shortcuts": "键盘快捷键",
+  "shortcuts_book_bounds": "书籍开头 / 结尾",
+  "shortcuts_chapters": "上一章 / 下一章",
+  "shortcuts_toggle_toc": "显示 / 隐藏章节列表",
+  "shortcuts_close_toc": "关闭章节列表",
+  "shortcuts_speed": "提高 / 降低速度"
 }

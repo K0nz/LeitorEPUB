@@ -8,7 +8,7 @@ using LeitorEPUB.Helpers;
 
 namespace LeitorEPUB.Services;
 
-public class TtsService
+public class TtsService : IPlaybackEngine
 {
     private SpeechSynthesizer? _synthesizer;
     private CancellationTokenSource? _cts;

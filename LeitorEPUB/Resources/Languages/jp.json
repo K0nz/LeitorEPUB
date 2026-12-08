@@ -39,7 +39,7 @@
     "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.2.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.3.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "無題の章",
   "dialogs_voice_select_failed": "Windows が音声「{0}」の有効化を拒否しました。前の音声を維持しています。別の音声を選択してください。",
   "dialogs_voice_restore_failed": "保存された音声「{0}」は Windows で利用できません。別の音声を使用します。",
-  "close": "閉じる"
+  "open_filter": "EPUB|*.epub|すべてのファイル|*.*",
+  "open_error": "この EPUB を開けませんでした。",
+  "tts_unavailable": "音声読み上げを開始できませんでした。",
+  "close": "閉じる",
+  "menu_shortcuts": "キーボードショートカット",
+  "shortcuts_book_bounds": "本の先頭 / 末尾",
+  "shortcuts_chapters": "前の章 / 次の章",
+  "shortcuts_toggle_toc": "章の一覧を表示 / 非表示",
+  "shortcuts_close_toc": "章の一覧を閉じる",
+  "shortcuts_speed": "速度を上げる / 下げる"
 }

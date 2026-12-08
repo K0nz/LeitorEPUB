@@ -3,9 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LeitorEPUB"
         Height="700" Width="1000"
-        MinHeight="400" MinWidth="600"
+        MinHeight="400" MinWidth="760"
         Background="{DynamicResource BackgroundBrush}"
         Foreground="{DynamicResource ForegroundBrush}"
+        AllowDrop="True" PreviewDragOver="Window_DragOver" PreviewDrop="Window_Drop"
         WindowStartupLocation="CenterScreen">
     <DockPanel>
         <!-- Menu Principal -->
@@ -53,15 +54,17 @@
                 </MenuItem>
             </MenuItem>
             
-            <!-- Menu Sobre -->
+            <!-- Menu Ajuda -->
+            <MenuItem x:Name="MenuShortcuts" Header="Atalhos de teclado" Click="Shortcuts_Click" InputGestureText="F1"/>
             <MenuItem x:Name="MenuAbout" Header="Sobre" Click="About_Click"/>
         </Menu>
 
         <!-- Conteúdo Principal -->
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*" MinWidth="360"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="TocColumn" Width="0"/>
             </Grid.ColumnDefinitions>
             
             <!-- Área de Leitura -->
@@ -75,20 +78,27 @@
                 <!-- Barra Superior: Título do Livro + Botão Índice -->
                 <Border Grid.Row="0" Padding="8,5" Background="{DynamicResource PanelBrush}">
                     <Grid>
-                        <TextBlock x:Name="BookTitle" Text="Nenhum livro aberto" FontSize="13" FontStyle="Italic"
-                                   Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                        <Button x:Name="TocButton" Content="T" Width="32" Height="32"
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" x:Name="BookTitle" Text="Nenhum livro aberto" FontSize="13" FontStyle="Italic"
+                                   Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
+                                   Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="1" x:Name="TocButton" Content="☰" Width="32" Height="32"
                                 HorizontalAlignment="Right" Style="{StaticResource ControlButton}"
-                                Click="TocToggle_Click" ToolTip="Índice"/>
+                                Click="TocToggle_Click" ToolTip="Capítulos"/>
                     </Grid>
                 </Border>
                 
                 <!-- Área de Texto -->
                 <RichTextBox Grid.Row="1" x:Name="TextArea" IsReadOnly="True"
-                             BorderThickness="0" Margin="15,10" Padding="10,5"
+                             BorderThickness="0" Margin="15,10" Padding="24,16"
                              Background="{DynamicResource TextBackgroundBrush}"
                              Foreground="{DynamicResource ForegroundBrush}"
-                             FontSize="15" VerticalScrollBarVisibility="Auto"/>
+                             FontFamily="Segoe UI, Cambria" FontSize="17"
+                             MaxWidth="600" HorizontalAlignment="Center"
+                             VerticalScrollBarVisibility="Auto"/>
                 
                 <!-- Barra Inferior: Controles de Leitura -->
                 <Border Grid.Row="2" Padding="12,8" Background="{DynamicResource PanelBrush}">
@@ -103,6 +113,10 @@
                             <TextBlock x:Name="StatusText" Text="Pronto" FontSize="13"
                                        Foreground="{DynamicResource ForegroundBrush}"
                                        HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="NoticeText" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"
+                                       Visibility="Collapsed"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button x:Name="PrevButton" Content="Anterior" MinWidth="50" Height="38" 
                                         Padding="10,6" Style="{StaticResource ControlButton}" Click="PrevButton_Click"/>
@@ -131,8 +145,17 @@
                 </Border>
             </Grid>
             
+            <!-- Divisor do Índice -->
+            <GridSplitter Grid.Column="1" x:Name="TocSplitter" Width="5"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="{DynamicResource BorderBrush}"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns"
+                          ShowsPreview="False" Visibility="Collapsed"
+                          DragCompleted="TocSplitter_DragCompleted"/>
+
             <!-- Painel de Capítulos (Índice) -->
-            <Border Grid.Column="1" x:Name="ChapterPanel" Width="280"
+            <Border Grid.Column="2" x:Name="ChapterPanel"
+                    MinWidth="200" MaxWidth="360"
                     Background="{DynamicResource PanelBrush}" Visibility="Collapsed"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
                 <Grid Margin="12,10">
@@ -146,7 +169,15 @@
                     <Separator Grid.Row="1" Margin="0,0,0,10"/>
                     <ListBox Grid.Row="2" x:Name="ChapterList" Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource ForegroundBrush}"
-                             SelectionChanged="ChapterList_SelectionChanged"/>
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="ChapterList_SelectionChanged"
+                             PreviewMouseLeftButtonDown="ChapterList_PreviewMouseLeftButtonDown">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </Grid>
             </Border>
         </Grid>

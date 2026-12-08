@@ -39,7 +39,7 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.2.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.3.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "Untitled chapter",
   "dialogs_voice_select_failed": "Windows refused to activate the voice “{0}”. The previous voice was kept; choose another voice.",
   "dialogs_voice_restore_failed": "The saved voice “{0}” is not available on Windows. The reader will use another voice.",
-  "close": "Close"
+  "open_filter": "EPUB|*.epub|All files|*.*",
+  "open_error": "Could not open this EPUB.",
+  "tts_unavailable": "Could not start speech reading.",
+  "close": "Close",
+  "menu_shortcuts": "Keyboard shortcuts",
+  "shortcuts_book_bounds": "Start / end of book",
+  "shortcuts_chapters": "Previous / next chapter",
+  "shortcuts_toggle_toc": "Show / hide chapter list",
+  "shortcuts_close_toc": "Close chapter list",
+  "shortcuts_speed": "Increase / decrease speed"
 }

@@ -39,7 +39,7 @@
     "no_book_open": "열린 책이 없습니다. 파일 > EPUB 열기를 사용하여 시작하세요.",
     "save_before_exit": "종료하기 전에 진행 상황을 저장하시겠습니까?",
     "book_closed": "책이 성공적으로 닫혔습니다.",
-    "about_text": "EPUB 리더\n\n버전 1.2.0\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
+    "about_text": "EPUB 리더\n\n버전 1.3.0\n\nWindows에 설치된 음성을 사용하여 텍스트 음성 변환을 제공하는 무료 오픈 소스 EPUB 리더.\n\nMIT 라이선스"
   },
   "title": "EPUB 리더",
   "cancel": "취소",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "제목 없는 장",
   "dialogs_voice_select_failed": "Windows에서 음성 “{0}”을(를) 활성화하지 않았습니다. 이전 음성을 유지합니다. 다른 음성을 선택하세요.",
   "dialogs_voice_restore_failed": "저장된 음성 “{0}”을(를) Windows에서 사용할 수 없습니다. 다른 음성을 사용합니다.",
-  "close": "닫기"
+  "open_filter": "EPUB|*.epub|모든 파일|*.*",
+  "open_error": "이 EPUB을 열 수 없습니다.",
+  "tts_unavailable": "음성 읽기를 시작할 수 없습니다.",
+  "close": "닫기",
+  "menu_shortcuts": "키보드 단축키",
+  "shortcuts_book_bounds": "책의 처음 / 끝",
+  "shortcuts_chapters": "이전 / 다음 장",
+  "shortcuts_toggle_toc": "장 목록 표시 / 숨기기",
+  "shortcuts_close_toc": "장 목록 닫기",
+  "shortcuts_speed": "속도 높이기 / 낮추기"
 }

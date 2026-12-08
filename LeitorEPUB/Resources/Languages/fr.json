@@ -39,7 +39,7 @@
     "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir EPUB pour commencer.",
     "save_before_exit": "Voulez-vous enregistrer la progression avant de quitter ?",
     "book_closed": "Livre fermé avec succès.",
-    "about_text": "Lecteur EPUB\n\nVersion 1.2.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
+    "about_text": "Lecteur EPUB\n\nVersion 1.3.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
   },
   "title": "Lecteur EPUB",
   "cancel": "Annuler",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "Chapitre sans titre",
   "dialogs_voice_select_failed": "Activation de la voix « {0} » refusée par Windows. La voix précédente a été conservée ; choisissez une autre voix.",
   "dialogs_voice_restore_failed": "La voix enregistrée « {0} » est indisponible sous Windows. Le lecteur utilisera une autre voix.",
-  "close": "Fermer"
+  "open_filter": "EPUB|*.epub|Tous les fichiers|*.*",
+  "open_error": "Impossible d'ouvrir cet EPUB.",
+  "tts_unavailable": "Impossible de démarrer la lecture vocale.",
+  "close": "Fermer",
+  "menu_shortcuts": "Raccourcis clavier",
+  "shortcuts_book_bounds": "Début / fin du livre",
+  "shortcuts_chapters": "Chapitre précédent / suivant",
+  "shortcuts_toggle_toc": "Afficher / masquer la liste des chapitres",
+  "shortcuts_close_toc": "Fermer la liste des chapitres",
+  "shortcuts_speed": "Augmenter / diminuer la vitesse"
 }

@@ -39,7 +39,7 @@
     "no_book_open": "لا يوجد كتاب مفتوح. استخدم ملف > فتح EPUB للبدء.",
     "save_before_exit": "هل تريد حفظ التقدم قبل الخروج؟",
     "book_closed": "تم إغلاق الكتاب بنجاح.",
-    "about_text": "قارئ EPUB\n\nالإصدار 1.2.0\n\nقارئ EPUB مجاني ومفتوح المصدر مع تحويل النص إلى كلام باستخدام الأصوات المثبتة في Windows.\n\nرخصة MIT"
+    "about_text": "قارئ EPUB\n\nالإصدار 1.3.0\n\nقارئ EPUB مجاني ومفتوح المصدر مع تحويل النص إلى كلام باستخدام الأصوات المثبتة في Windows.\n\nرخصة MIT"
   },
   "title": "قارئ EPUB",
   "cancel": "إلغاء",
@@ -72,5 +72,14 @@
   "bookmarks_untitled_chapter": "فصل بلا عنوان",
   "dialogs_voice_select_failed": "رفض Windows تفعيل الصوت «{0}». تم الاحتفاظ بالصوت السابق؛ اختر صوتًا آخر.",
   "dialogs_voice_restore_failed": "الصوت المحفوظ «{0}» غير متاح في Windows. سيستخدم القارئ صوتًا آخر.",
-  "close": "إغلاق"
+  "open_filter": "EPUB|*.epub|كل الملفات|*.*",
+  "open_error": "تعذّر فتح ملف EPUB هذا.",
+  "tts_unavailable": "تعذّر بدء القراءة الصوتية.",
+  "close": "إغلاق",
+  "menu_shortcuts": "اختصارات لوحة المفاتيح",
+  "shortcuts_book_bounds": "بداية / نهاية الكتاب",
+  "shortcuts_chapters": "الفصل السابق / التالي",
+  "shortcuts_toggle_toc": "إظهار / إخفاء قائمة الفصول",
+  "shortcuts_close_toc": "إغلاق قائمة الفصول",
+  "shortcuts_speed": "زيادة / تقليل السرعة"
 }
