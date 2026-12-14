@@ -6,13 +6,32 @@
     "exit": "終了",
     "settings": "設定",
     "about": "について",
-    "delete_data": "データを削除"
+    "delete_data": "データを削除",
+    "sleep_timer": "停止する時間"
   },
   "settings": {
     "voice": "音声",
     "language": "言語",
     "theme": "テーマ",
-    "speed": "速度"
+    "speed": "速度",
+    "typography": "文字設定",
+    "notes": "注釈",
+    "listening": "音声読み上げ",
+    "follow_reading": "読み上げ中のテキストを追う",
+    "paragraph_pause": "段落間の間隔"
+  },
+  "pause": {
+    "none": "間隔なし",
+    "short": "短い (0.4 秒)",
+    "medium": "普通 (0.8 秒)",
+    "long": "長い (1.5 秒)"
+  },
+  "sleep": {
+    "off": "オフ",
+    "minutes": "{0} 分",
+    "remaining": "⏱ {0}",
+    "armed": "{0} 後に読み上げを停止します。",
+    "paused": "タイマーにより読み上げを一時停止しました。スペースで再開します。"
   },
   "themes": {
     "light": "ライト",
@@ -39,7 +58,7 @@
     "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.3.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.4.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
@@ -81,5 +100,35 @@
   "shortcuts_chapters": "前の章 / 次の章",
   "shortcuts_toggle_toc": "章の一覧を表示 / 非表示",
   "shortcuts_close_toc": "章の一覧を閉じる",
-  "shortcuts_speed": "速度を上げる / 下げる"
+  "shortcuts_speed": "速度を上げる / 下げる",
+  "settings_notes_auto": "注釈を読んで自動的に戻る",
+  "settings_notes_ask": "注釈で停止して操作を待つ",
+  "note_tooltip": "注釈：{0}",
+  "link_go_to_target": "この箇所へ移動",
+  "note_prompt": "注釈。Enter で再生、Esc で続行。",
+  "note_return_hint": "Backspace で本文に戻ります。",
+  "note_back": "本文に戻りました。",
+  "note_continue": "続行",
+  "read_from_here": "ここから読み上げます。",
+  "shortcuts_click_read": "テキストをクリック：その段落から読み上げる",
+  "shortcuts_note_prompt": "注釈を聞く / 本文を続ける",
+  "shortcuts_note_return": "注釈から本文に戻る",
+  "typography": {
+    "title": "文字設定",
+    "intro": "文字の見た目を調整します。読み上げは変わりません。",
+    "font": "フォント",
+    "size": "文字サイズ",
+    "line_spacing": "行間",
+    "width": "文字幅",
+    "paragraph_spacing": "段落の間隔",
+    "alignment": "配置",
+    "align_natural": "自然",
+    "align_justify": "両端揃え",
+    "preview": "プレビュー",
+    "sample": "読み上げはそのままです。これは画面の文字だけの設定で、目で追いたい人向けです。フォント、サイズ、間隔を快適になるまで調整してください。",
+    "sample_short": "声が主役のままです。",
+    "reset": "既定に戻す",
+    "apply": "適用",
+    "hint": "変更はすべての本に適用されます。"
+  }
 }

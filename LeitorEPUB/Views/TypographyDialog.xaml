@@ -1,0 +1,212 @@
+<Window x:Class="LeitorEPUB.Views.TypographyDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tipografia"
+        Height="700" Width="780"
+        MinHeight="600" MinWidth="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Background="{DynamicResource BackgroundBrush}"
+        Foreground="{DynamicResource ForegroundBrush}"
+        WindowStyle="ToolWindow">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="DialogTitle" Grid.Row="0"
+                   Text="Tipografia"
+                   FontSize="16" FontWeight="Bold"
+                   Foreground="{DynamicResource ForegroundBrush}"
+                   Margin="0,0,0,6"/>
+
+        <TextBlock x:Name="IntroText" Grid.Row="1"
+                   Text="Ajuste a aparência do texto. A leitura em voz alta não muda."
+                   TextWrapping="Wrap"
+                   Opacity="0.8"
+                   Foreground="{DynamicResource ForegroundBrush}"
+                   Margin="0,0,0,14"/>
+
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="72"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Name="FontLabel" Grid.Row="0" Grid.Column="0"
+                       Text="Fonte"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,10"/>
+            <ComboBox x:Name="FontCombo" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
+                      Height="30" Padding="4"
+                      MaxDropDownHeight="280"
+                      IsTextSearchEnabled="True"
+                      Background="{DynamicResource TextBackgroundBrush}"
+                      Foreground="{DynamicResource ForegroundBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      Margin="0,0,0,10"
+                      SelectionChanged="FontCombo_SelectionChanged"/>
+
+            <TextBlock x:Name="SizeLabel" Grid.Row="1" Grid.Column="0"
+                       Text="Tamanho do texto"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,10"/>
+            <Slider x:Name="SizeSlider" Grid.Row="1" Grid.Column="1"
+                    Minimum="12" Maximum="32"
+                    TickFrequency="1" IsSnapToTickEnabled="True"
+                    SmallChange="1" LargeChange="2"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,10"
+                    ValueChanged="Slider_ValueChanged"/>
+            <TextBlock x:Name="SizeValue" Grid.Row="1" Grid.Column="2"
+                       Text="17 px"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,0,10"/>
+
+            <TextBlock x:Name="LineSpacingLabel" Grid.Row="2" Grid.Column="0"
+                       Text="Entrelinha"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,10"/>
+            <Slider x:Name="LineSpacingSlider" Grid.Row="2" Grid.Column="1"
+                    Minimum="1.2" Maximum="2.2"
+                    TickFrequency="0.1" IsSnapToTickEnabled="True"
+                    SmallChange="0.1" LargeChange="0.2"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,10"
+                    ValueChanged="Slider_ValueChanged"/>
+            <TextBlock x:Name="LineSpacingValue" Grid.Row="2" Grid.Column="2"
+                       Text="1,6x"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,0,10"/>
+
+            <TextBlock x:Name="WidthLabel" Grid.Row="3" Grid.Column="0"
+                       Text="Largura do texto"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,10"/>
+            <Slider x:Name="WidthSlider" Grid.Row="3" Grid.Column="1"
+                    Minimum="380" Maximum="700"
+                    TickFrequency="10" IsSnapToTickEnabled="True"
+                    SmallChange="10" LargeChange="50"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,10"
+                    ValueChanged="Slider_ValueChanged"/>
+            <TextBlock x:Name="WidthValue" Grid.Row="3" Grid.Column="2"
+                       Text="600 px"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,0,10"/>
+
+            <TextBlock x:Name="ParagraphSpacingLabel" Grid.Row="4" Grid.Column="0"
+                       Text="Espaço entre parágrafos"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,10"/>
+            <Slider x:Name="ParagraphSpacingSlider" Grid.Row="4" Grid.Column="1"
+                    Minimum="0" Maximum="24"
+                    TickFrequency="1" IsSnapToTickEnabled="True"
+                    SmallChange="1" LargeChange="4"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,10"
+                    ValueChanged="Slider_ValueChanged"/>
+            <TextBlock x:Name="ParagraphSpacingValue" Grid.Row="4" Grid.Column="2"
+                       Text="10 px"
+                       VerticalAlignment="Center"
+                       TextAlignment="Right"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,0,10"/>
+
+            <TextBlock x:Name="AlignmentLabel" Grid.Row="5" Grid.Column="0"
+                       Text="Alinhamento"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource ForegroundBrush}"
+                       Margin="0,0,12,0"/>
+            <ComboBox x:Name="AlignmentCombo" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2"
+                      Height="30" Padding="4"
+                      Background="{DynamicResource TextBackgroundBrush}"
+                      Foreground="{DynamicResource ForegroundBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      SelectionChanged="AlignmentCombo_SelectionChanged"/>
+        </Grid>
+
+        <TextBlock x:Name="PreviewLabel" Grid.Row="3"
+                   Text="Prévia"
+                   FontSize="12" FontWeight="SemiBold"
+                   Foreground="{DynamicResource ForegroundBrush}"
+                   Margin="0,0,0,6"/>
+
+        <Border x:Name="PreviewBorder" Grid.Row="4"
+                Width="600"
+                MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Stretch"
+                Background="{DynamicResource TextBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <FlowDocumentScrollViewer x:Name="PreviewViewer"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      IsToolBarVisible="False"
+                                      Background="Transparent"
+                                      Foreground="{DynamicResource ForegroundBrush}">
+                <FlowDocument x:Name="PreviewDocument" PagePadding="16,12,16,12">
+                    <Paragraph x:Name="PreviewParagraph1"/>
+                    <Paragraph x:Name="PreviewParagraph2"/>
+                </FlowDocument>
+            </FlowDocumentScrollViewer>
+        </Border>
+
+        <TextBlock x:Name="HintText" Grid.Row="5"
+                   Text="As mudanças valem para todos os livros."
+                   TextWrapping="Wrap"
+                   Opacity="0.75"
+                   FontSize="11"
+                   Foreground="{DynamicResource ForegroundBrush}"
+                   Margin="0,8,0,0"/>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="ResetButton" Content="Restaurar padrão"
+                    MinWidth="130" Height="32"
+                    Margin="0,0,10,0"
+                    Style="{StaticResource ControlButton}"
+                    Click="ResetButton_Click"/>
+            <Button x:Name="CancelButton" Content="Cancelar"
+                    MinWidth="90" Height="32"
+                    Margin="0,0,10,0"
+                    Style="{StaticResource ControlButton}"
+                    IsCancel="True"
+                    Click="CancelButton_Click"/>
+            <Button x:Name="ApplyButton" Content="Aplicar"
+                    MinWidth="90" Height="32"
+                    Style="{StaticResource ControlButton}"
+                    IsDefault="True"
+                    Click="ApplyButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

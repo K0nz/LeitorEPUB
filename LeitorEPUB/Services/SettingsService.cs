@@ -12,6 +12,7 @@ public class SettingsService
     private readonly string _progressPath;
     private readonly string _preferencesPath;
     private readonly string _bookmarksPath;
+    private readonly string _bookVoicesPath;
 
     public Dictionary<string, object?> Preferences { get; private set; }
 
@@ -25,6 +26,7 @@ public class SettingsService
         _progressPath = Path.Combine(appData, "progress.json");
         _preferencesPath = Path.Combine(appData, "preferences.json");
         _bookmarksPath = Path.Combine(appData, "bookmarks.json");
+        _bookVoicesPath = Path.Combine(appData, "book_voices.json");
         Preferences = DefaultPreferences();
         LoadPreferences();
     }
@@ -125,6 +127,63 @@ public class SettingsService
         }
     }
 
+    /// <summary>
+    /// Voz escolhida para este livro. Fica separada do progresso para não se
+    /// perder quando a posição é recalculada ou o livro é aberto pela primeira
+    /// vez.
+    /// </summary>
+    public string? LoadBookVoice(string filePath)
+    {
+        try
+        {
+            if (!File.Exists(_bookVoicesPath))
+                return null;
+
+            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var json = File.ReadAllText(_bookVoicesPath);
+            var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+            return data != null && data.TryGetValue(hash, out var voice)
+                ? voice
+                : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public bool SaveBookVoice(string filePath, string? voice)
+    {
+        try
+        {
+            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            Dictionary<string, string> data;
+
+            if (File.Exists(_bookVoicesPath))
+            {
+                var json = File.ReadAllText(_bookVoicesPath);
+                data = JsonConvert.DeserializeObject<Dictionary<string, string>>(json)
+                       ?? new Dictionary<string, string>();
+            }
+            else
+            {
+                data = new Dictionary<string, string>();
+            }
+
+            if (string.IsNullOrWhiteSpace(voice))
+                data.Remove(hash);
+            else
+                data[hash] = voice.Trim();
+
+            WriteAtomic(_bookVoicesPath, JsonConvert.SerializeObject(data, Formatting.Indented));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public List<Bookmark> LoadBookmarks(string filePath)
     {
         try
@@ -182,6 +241,7 @@ public class SettingsService
             if (File.Exists(_progressPath)) File.Delete(_progressPath);
             if (File.Exists(_preferencesPath)) File.Delete(_preferencesPath);
             if (File.Exists(_bookmarksPath)) File.Delete(_bookmarksPath);
+            if (File.Exists(_bookVoicesPath)) File.Delete(_bookVoicesPath);
         }
         catch
         {

@@ -28,6 +28,24 @@
                 <Separator/>
                 <MenuItem x:Name="MenuAddBookmark" Header="Adicionar marcador" Click="AddBookmark_Click" InputGestureText="Ctrl+D"/>
                 <MenuItem x:Name="MenuBookmarks" Header="Marcadores..." Click="MenuBookmarks_Click" InputGestureText="Ctrl+B"/>
+                <Separator/>
+                <MenuItem x:Name="MenuSleepTimer" Header="Parar depois de">
+                    <MenuItem x:Name="SleepOff" Header="Desligado" Tag="0"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="Sleep5" Header="5 min" Tag="5"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <MenuItem x:Name="Sleep10" Header="10 min" Tag="10"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <MenuItem x:Name="Sleep15" Header="15 min" Tag="15"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <MenuItem x:Name="Sleep30" Header="30 min" Tag="30"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <MenuItem x:Name="Sleep45" Header="45 min" Tag="45"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                    <MenuItem x:Name="Sleep60" Header="60 min" Tag="60"
+                              IsCheckable="True" StaysOpenOnClick="True" Click="SleepTimer_Click"/>
+                </MenuItem>
             </MenuItem>
             
             <!-- Menu Configurações -->
@@ -51,6 +69,35 @@
                     <MenuItem x:Name="ThemeLight" Header="Claro" Click="Theme_Click" Tag="light"/>
                     <MenuItem x:Name="ThemeDark" Header="Escuro" Click="Theme_Click" Tag="dark"/>
                     <MenuItem x:Name="ThemeSystem" Header="Sistema" Click="Theme_Click" Tag="system"/>
+                </MenuItem>
+                <MenuItem x:Name="MenuTypography" Header="Tipografia" Click="Typography_Click"/>
+                <MenuItem x:Name="MenuListening" Header="Leitura em voz">
+                    <MenuItem x:Name="FollowReading" Header="Acompanhar o texto falado"
+                              IsCheckable="True" StaysOpenOnClick="True"
+                              Click="FollowReading_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuParagraphPause" Header="Pausa entre parágrafos">
+                        <MenuItem x:Name="PauseNone" Header="Sem pausa" Tag="0"
+                                  IsCheckable="True" StaysOpenOnClick="True"
+                                  Click="ParagraphPause_Click"/>
+                        <MenuItem x:Name="PauseShort" Header="Curta (0,4 s)" Tag="400"
+                                  IsCheckable="True" StaysOpenOnClick="True"
+                                  Click="ParagraphPause_Click"/>
+                        <MenuItem x:Name="PauseMedium" Header="Média (0,8 s)" Tag="800"
+                                  IsCheckable="True" StaysOpenOnClick="True"
+                                  Click="ParagraphPause_Click"/>
+                        <MenuItem x:Name="PauseLong" Header="Longa (1,5 s)" Tag="1500"
+                                  IsCheckable="True" StaysOpenOnClick="True"
+                                  Click="ParagraphPause_Click"/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem x:Name="MenuNotes" Header="Notas">
+                    <MenuItem x:Name="NoteModeAuto" Header="Ler a nota e voltar sozinho"
+                              IsCheckable="True" StaysOpenOnClick="True"
+                              Tag="auto" Click="NoteMode_Click"/>
+                    <MenuItem x:Name="NoteModeAsk" Header="Parar na nota e esperar comando"
+                              IsCheckable="True" StaysOpenOnClick="True"
+                              Tag="ask" Click="NoteMode_Click"/>
                 </MenuItem>
             </MenuItem>
             
@@ -93,12 +140,14 @@
                 
                 <!-- Área de Texto -->
                 <RichTextBox Grid.Row="1" x:Name="TextArea" IsReadOnly="True"
+                             IsDocumentEnabled="True"
                              BorderThickness="0" Margin="15,10" Padding="24,16"
                              Background="{DynamicResource TextBackgroundBrush}"
                              Foreground="{DynamicResource ForegroundBrush}"
                              FontFamily="Segoe UI, Cambria" FontSize="17"
                              MaxWidth="600" HorizontalAlignment="Center"
-                             VerticalScrollBarVisibility="Auto"/>
+                             VerticalScrollBarVisibility="Auto"
+                             PreviewMouseLeftButtonUp="TextArea_PreviewMouseLeftButtonUp"/>
                 
                 <!-- Barra Inferior: Controles de Leitura -->
                 <Border Grid.Row="2" Padding="12,8" Background="{DynamicResource PanelBrush}">
@@ -113,6 +162,10 @@
                             <TextBlock x:Name="StatusText" Text="Pronto" FontSize="13"
                                        Foreground="{DynamicResource ForegroundBrush}"
                                        HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="SleepTimerText" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource FocusBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"
+                                       Visibility="Collapsed"/>
                             <TextBlock x:Name="NoticeText" FontSize="13" FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}"
                                        HorizontalAlignment="Center" Margin="0,0,0,8"

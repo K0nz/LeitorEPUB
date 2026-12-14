@@ -5,8 +5,46 @@ using System.Speech.Synthesis;
 using System.Threading;
 using System.Threading.Tasks;
 using LeitorEPUB.Helpers;
+using LeitorEPUB.Models;
 
 namespace LeitorEPUB.Services;
+
+/// <summary>
+/// Pedido de decisão quando a leitura encontra uma nota e a opção
+/// "parar nas notas" está ligada.
+/// </summary>
+public sealed class NotePromptEventArgs : EventArgs
+{
+    public NotePromptEventArgs(int paragraphIndex, string noteText)
+    {
+        ParagraphIndex = paragraphIndex;
+        NoteText = noteText;
+    }
+
+    public int ParagraphIndex { get; }
+    public string NoteText { get; }
+}
+
+/// <summary>
+/// Posição da palavra que o sintetizador está falando agora. A posição já
+/// está convertida para o texto do parágrafo exibido na tela.
+/// </summary>
+public sealed class SpeechProgressEventArgs : EventArgs
+{
+    public SpeechProgressEventArgs(
+        int paragraphIndex, int textPosition, int characterCount, bool isNote)
+    {
+        ParagraphIndex = paragraphIndex;
+        TextPosition = textPosition;
+        CharacterCount = characterCount;
+        IsNote = isNote;
+    }
+
+    public int ParagraphIndex { get; }
+    public int TextPosition { get; }
+    public int CharacterCount { get; }
+    public bool IsNote { get; }
+}
 
 public class TtsService : IPlaybackEngine
 {
@@ -16,12 +54,30 @@ public class TtsService : IPlaybackEngine
     private readonly object _lock = new();
     private readonly Queue<PendingSpeech> _pendingSpeech = new();
     private int _sessionId;
+    private NoteWait? _noteWait;
+    private SpeechContext? _activeSpeech;
+    private int _paragraphPauseMs;
+
+    private sealed class SpeechContext
+    {
+        public int ParagraphIndex { get; init; }
+        public int SourceStart { get; init; }
+        public bool IsNote { get; init; }
+        public int Session { get; init; }
+    }
+
+    private sealed class NoteWait
+    {
+        public TaskCompletionSource<bool> Completion { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     private sealed class PendingSpeech
     {
         public TaskCompletionSource<bool> Completion { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        public SpeechContext? Context { get; set; }
         public string? Error { get; set; }
     }
 
@@ -40,6 +96,54 @@ public class TtsService : IPlaybackEngine
     public event Action<int>? ReadingUpdate;
     public event Action? ReadingEnded;
     public event Action<string>? PlaybackFailed;
+    public event Action<NotePromptEventArgs>? NotePromptRequested;
+    public event Action<SpeechProgressEventArgs>? SpeechProgress;
+
+    /// <summary>
+    /// Monta os trechos de fala de um parágrafo. Quando não há plano (ou o
+    /// plano falha), o parágrafo inteiro é lido como antes.
+    /// </summary>
+    public Func<int, IReadOnlyList<SpeechSegment>>? SegmentProvider { get; set; }
+
+    /// <summary>
+    /// Pausa curta entre um parágrafo e o seguinte, em milissegundos. Zero
+    /// mantém o encadeamento contínuo das versões anteriores.
+    /// </summary>
+    public int ParagraphPauseMs
+    {
+        get => _paragraphPauseMs;
+        set => _paragraphPauseMs = Math.Clamp(value, 0, 5000);
+    }
+
+    /// <summary>
+    /// Quando ligado, a leitura para em cada nota e espera Enter/Esc.
+    /// Desligado (padrão), a nota é lida e o texto continua sozinho.
+    /// </summary>
+    public bool StopAtNotes { get; set; }
+
+    public bool IsAwaitingNote
+    {
+        get
+        {
+            lock (_lock)
+                return _noteWait != null;
+        }
+    }
+
+    /// <summary>
+    /// Responde ao pedido de nota. true lê a nota; false segue o texto.
+    /// </summary>
+    public void ResolveNotePrompt(bool readNote)
+    {
+        NoteWait? wait;
+        lock (_lock)
+        {
+            wait = _noteWait;
+            _noteWait = null;
+        }
+
+        wait?.Completion.TrySetResult(readNote);
+    }
 
     private static readonly Dictionary<string, string> LanguageCodes = new()
     {
@@ -71,6 +175,7 @@ public class TtsService : IPlaybackEngine
             }
 
             _synthesizer.SpeakCompleted += OnSpeakCompleted;
+            _synthesizer.SpeakProgress += OnSpeakProgress;
             _synthesizer.SelectVoice(AvailableVoices[0].Name);
             CurrentVoiceName = AvailableVoices[0].Name;
             CurrentVoice = VoiceLabel(AvailableVoices[0]);
@@ -94,6 +199,7 @@ public class TtsService : IPlaybackEngine
         var oldTask = _readingTask;
         _cts?.Cancel();
         CancelSpeech();
+        ClearNoteWait();
 
         var cts = new CancellationTokenSource();
         _cts = cts;
@@ -136,9 +242,40 @@ public class TtsService : IPlaybackEngine
 
                 RaiseUpdate(index, session);
 
-                var text = paragraphs[index];
-                if (!string.IsNullOrWhiteSpace(text))
-                    await SpeakAsync(text, ct).ConfigureAwait(false);
+                var segments = BuildSpeechSegments(paragraphs, index);
+                foreach (var segment in segments)
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    while (IsPaused && !ct.IsCancellationRequested)
+                        await Task.Delay(50, ct).ConfigureAwait(false);
+
+                    ct.ThrowIfCancellationRequested();
+
+                    if (segment.IsNote &&
+                        StopAtNotes &&
+                        !string.IsNullOrWhiteSpace(segment.Text))
+                    {
+                        var readNote = await WaitForNoteChoiceAsync(
+                            index, segment.Text, session, ct).ConfigureAwait(false);
+                        if (!readNote)
+                            continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(segment.Text))
+                    {
+                        await SpeakAsync(
+                            segment.Text,
+                            index,
+                            segment.SourceStart,
+                            segment.IsNote,
+                            session,
+                            ct).ConfigureAwait(false);
+                    }
+                }
+
+                if (index < paragraphs.Count - 1 && ParagraphPauseMs > 0)
+                    await Task.Delay(ParagraphPauseMs, ct).ConfigureAwait(false);
 
                 index++;
             }
@@ -167,6 +304,81 @@ public class TtsService : IPlaybackEngine
             RaiseEnded(session);
     }
 
+    private IReadOnlyList<SpeechSegment> BuildSpeechSegments(
+        List<string> paragraphs, int index)
+    {
+        try
+        {
+            var plan = SegmentProvider?.Invoke(index);
+            if (plan != null && plan.Count > 0)
+                return plan;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                "Falha ao montar os trechos de fala: " + ex.Message);
+        }
+
+        var text = index >= 0 && index < paragraphs.Count
+            ? paragraphs[index]
+            : string.Empty;
+        return new[]
+        {
+            new SpeechSegment
+            {
+                Text = text,
+                SourceStart = 0,
+                SourceLength = text.Length
+            }
+        };
+    }
+
+    private async Task<bool> WaitForNoteChoiceAsync(
+        int paragraphIndex, string noteText, int session, CancellationToken ct)
+    {
+        var wait = new NoteWait();
+        lock (_lock)
+            _noteWait = wait;
+
+        if (!RaiseNotePrompt(paragraphIndex, noteText, session))
+        {
+            // Sem interface para perguntar: segue o comportamento
+            // automático e lê a nota.
+            lock (_lock)
+            {
+                if (ReferenceEquals(_noteWait, wait))
+                    _noteWait = null;
+            }
+            return true;
+        }
+
+        using var registration = ct.Register(() => wait.Completion.TrySetCanceled(ct));
+        try
+        {
+            return await wait.Completion.Task.ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                if (ReferenceEquals(_noteWait, wait))
+                    _noteWait = null;
+            }
+        }
+    }
+
+    private void ClearNoteWait()
+    {
+        NoteWait? wait;
+        lock (_lock)
+        {
+            wait = _noteWait;
+            _noteWait = null;
+        }
+
+        wait?.Completion.TrySetCanceled();
+    }
+
     /// <summary>
     /// Um único handler para todas as falas. O SpeechSynthesizer conclui os
     /// pedidos na ordem em que foram enfileirados, então a fila mantém cada
@@ -181,6 +393,9 @@ public class TtsService : IPlaybackEngine
         {
             if (_pendingSpeech.Count > 0)
                 request = _pendingSpeech.Dequeue();
+
+            if (request?.Context != null && ReferenceEquals(_activeSpeech, request.Context))
+                _activeSpeech = null;
         }
 
         if (request == null)
@@ -192,9 +407,52 @@ public class TtsService : IPlaybackEngine
         request.Completion.TrySetResult(true);
     }
 
-    private async Task SpeakAsync(string text, CancellationToken ct)
+    /// <summary>
+    /// O Windows informa a posição de cada palavra durante a fala. O evento
+    /// é filtrado pela sessão para que uma fala cancelada não mova o
+    /// destaque da leitura nova.
+    /// </summary>
+    private void OnSpeakProgress(object? sender, SpeakProgressEventArgs e)
     {
-        var request = new PendingSpeech();
+        SpeechContext? context;
+        lock (_lock)
+        {
+            context = _activeSpeech;
+        }
+
+        if (context == null || context.IsNote || context.SourceStart < 0)
+            return;
+
+        if (context.Session != _sessionId || !IsPlaying)
+            return;
+
+        var position = context.SourceStart + Math.Max(0, e.CharacterPosition);
+        var count = Math.Max(1, e.CharacterCount);
+
+        RaiseSpeechProgress(
+            new SpeechProgressEventArgs(
+                context.ParagraphIndex, position, count, context.IsNote),
+            context.Session);
+    }
+
+    private async Task SpeakAsync(
+        string text,
+        int paragraphIndex,
+        int sourceStart,
+        bool isNote,
+        int session,
+        CancellationToken ct)
+    {
+        var request = new PendingSpeech
+        {
+            Context = new SpeechContext
+            {
+                ParagraphIndex = paragraphIndex,
+                SourceStart = sourceStart,
+                IsNote = isNote,
+                Session = session
+            }
+        };
 
         using var registration = ct.Register(() =>
         {
@@ -218,6 +476,7 @@ public class TtsService : IPlaybackEngine
             else
             {
                 _synthesizer.Rate = RateFromSpeed(Speed);
+                _activeSpeech = request.Context;
                 _pendingSpeech.Enqueue(request);
 
                 try
@@ -226,6 +485,8 @@ public class TtsService : IPlaybackEngine
                 }
                 catch
                 {
+                    if (ReferenceEquals(_activeSpeech, request.Context))
+                        _activeSpeech = null;
                     RemovePending(request);
                     throw;
                 }
@@ -240,11 +501,22 @@ public class TtsService : IPlaybackEngine
             }
         }
 
-        // O limite é apenas uma rede de segurança contra um sintetizador que
-        // nunca dispare SpeakCompleted; o cancelamento continua imediato.
-        await request.Completion.Task
-            .WaitAsync(TimeSpan.FromMinutes(10), ct)
-            .ConfigureAwait(false);
+        try
+        {
+            // O limite é apenas uma rede de segurança contra um sintetizador
+            // que nunca dispare SpeakCompleted; o cancelamento continua imediato.
+            await request.Completion.Task
+                .WaitAsync(TimeSpan.FromMinutes(10), ct)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                if (ReferenceEquals(_activeSpeech, request.Context))
+                    _activeSpeech = null;
+            }
+        }
 
         if (request.Error != null)
             throw new InvalidOperationException(request.Error);
@@ -300,6 +572,7 @@ public class TtsService : IPlaybackEngine
         IsPaused = false;
         _cts?.Cancel();
         CancelSpeech();
+        ClearNoteWait();
         IsPlaying = false;
     }
 
@@ -481,7 +754,10 @@ public class TtsService : IPlaybackEngine
             try
             {
                 if (_synthesizer != null)
+                {
                     _synthesizer.SpeakCompleted -= OnSpeakCompleted;
+                    _synthesizer.SpeakProgress -= OnSpeakProgress;
+                }
             }
             catch { }
 
@@ -514,6 +790,35 @@ public class TtsService : IPlaybackEngine
             // clique em Anterior/Próximo seja desfeito por um evento atrasado.
             if (session == _sessionId && IsPlaying)
                 ReadingUpdate?.Invoke(index);
+        }));
+    }
+
+    private bool RaiseNotePrompt(int index, string noteText, int session)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.HasShutdownStarted)
+            return false;
+
+        dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (session == _sessionId && IsPlaying)
+                NotePromptRequested?.Invoke(
+                    new NotePromptEventArgs(index, noteText));
+        }));
+
+        return true;
+    }
+
+    private void RaiseSpeechProgress(SpeechProgressEventArgs e, int session)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher == null || dispatcher.HasShutdownStarted)
+            return;
+
+        dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (session == _sessionId && IsPlaying)
+                SpeechProgress?.Invoke(e);
         }));
     }
 

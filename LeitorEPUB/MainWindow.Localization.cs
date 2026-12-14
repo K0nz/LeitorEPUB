@@ -29,6 +29,13 @@ public partial class MainWindow
         MenuLanguage.Header = _lang.T("settings_language");
         MenuVoice.Header = _lang.T("settings_voice");
         MenuTheme.Header = _lang.T("settings_theme");
+        MenuTypography.Header = _lang.T("settings_typography");
+        MenuNotes.Header = _lang.T("settings_notes");
+        NoteModeAuto.Header = _lang.T("settings_notes_auto");
+        NoteModeAsk.Header = _lang.T("settings_notes_ask");
+        NoteModeAuto.IsChecked = !_tts.StopAtNotes;
+        NoteModeAsk.IsChecked = _tts.StopAtNotes;
+        RefreshGuidedReadingMenu();
 
         // Submenu Tema
         ThemeLight.Header = _lang.T("themes_light");
@@ -125,6 +132,31 @@ public partial class MainWindow
         RefreshAllUI();
         UpdateStatusText();
         UpdateControlsState();
+    }
+
+    // ============================================================
+    // MENU CONFIGURAÇÕES > NOTAS
+    // ============================================================
+
+    private void NoteMode_Click(object sender, RoutedEventArgs e)
+    {
+        var mode = (sender as MenuItem)?.Tag?.ToString();
+        if (string.IsNullOrWhiteSpace(mode))
+            return;
+
+        var stopAtNotes = string.Equals(mode, "ask", StringComparison.OrdinalIgnoreCase);
+
+        // Mudar a opção no meio de uma nota pendente não deve deixar a
+        // leitura parada: ao desligar, a nota é lida e o texto continua.
+        if (!stopAtNotes && _tts.IsAwaitingNote)
+            ResolveNotePrompt(true);
+
+        _tts.StopAtNotes = stopAtNotes;
+        _settings.Preferences["notes_stop"] = stopAtNotes;
+        _settings.SavePreferences();
+
+        NoteModeAuto.IsChecked = !stopAtNotes;
+        NoteModeAsk.IsChecked = stopAtNotes;
     }
 
     // ============================================================

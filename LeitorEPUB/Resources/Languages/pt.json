@@ -6,13 +6,32 @@
     "exit": "Sair",
     "settings": "Configurações",
     "about": "Sobre",
-    "delete_data": "Apagar Dados"
+    "delete_data": "Apagar Dados",
+    "sleep_timer": "Parar depois de"
   },
   "settings": {
     "voice": "Voz",
     "language": "Idioma",
     "theme": "Tema",
-    "speed": "Velocidade"
+    "speed": "Velocidade",
+    "typography": "Tipografia",
+    "notes": "Notas",
+    "listening": "Leitura em voz",
+    "follow_reading": "Acompanhar o texto falado",
+    "paragraph_pause": "Pausa entre parágrafos"
+  },
+  "pause": {
+    "none": "Sem pausa",
+    "short": "Curta (0,4 s)",
+    "medium": "Média (0,8 s)",
+    "long": "Longa (1,5 s)"
+  },
+  "sleep": {
+    "off": "Desligado",
+    "minutes": "{0} min",
+    "remaining": "⏱ {0}",
+    "armed": "A leitura para em {0}.",
+    "paused": "Leitura pausada pelo temporizador. Pressione Espaço para continuar."
   },
   "themes": {
     "light": "Claro",
@@ -39,7 +58,7 @@
     "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir EPUB para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-    "about_text": "Leitor EPUB\n\nVersão 1.3.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB\n\nVersão 1.4.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
   },
   "title": "Leitor EPUB",
   "cancel": "Cancelar",
@@ -81,5 +100,35 @@
   "shortcuts_chapters": "Capítulo anterior / seguinte",
   "shortcuts_toggle_toc": "Mostrar / ocultar lista de capítulos",
   "shortcuts_close_toc": "Fechar lista de capítulos",
-  "shortcuts_speed": "Aumentar / diminuir velocidade"
+  "shortcuts_speed": "Aumentar / diminuir velocidade",
+  "settings_notes_auto": "Ler a nota e voltar sozinho",
+  "settings_notes_ask": "Parar na nota e esperar comando",
+  "note_tooltip": "Nota: {0}",
+  "link_go_to_target": "Ir para este trecho",
+  "note_prompt": "Nota. Enter para ouvir; Esc para seguir.",
+  "note_return_hint": "Backspace volta ao texto.",
+  "note_back": "De volta ao texto.",
+  "note_continue": "Continuar",
+  "read_from_here": "Lendo deste ponto.",
+  "shortcuts_click_read": "Clique no texto: ler a partir daquele parágrafo",
+  "shortcuts_note_prompt": "Ouvir a nota / seguir o texto",
+  "shortcuts_note_return": "Voltar da nota ao texto",
+  "typography": {
+    "title": "Tipografia",
+    "intro": "Ajuste a aparência do texto. A leitura em voz alta não muda.",
+    "font": "Fonte",
+    "size": "Tamanho do texto",
+    "line_spacing": "Entrelinha",
+    "width": "Largura do texto",
+    "paragraph_spacing": "Espaço entre parágrafos",
+    "alignment": "Alinhamento",
+    "align_natural": "Natural",
+    "align_justify": "Justificado",
+    "preview": "Prévia",
+    "sample": "A leitura em voz alta continua igual. Este é apenas o texto na tela, para quem também gosta de acompanhar com os olhos. Ajuste a fonte, o tamanho e o espaçamento até ficar confortável.",
+    "sample_short": "A voz continua sendo o principal.",
+    "reset": "Restaurar padrão",
+    "apply": "Aplicar",
+    "hint": "As mudanças valem para todos os livros."
+  }
 }

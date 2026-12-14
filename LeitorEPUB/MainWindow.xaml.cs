@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private readonly List<Paragraph> _renderedParagraphs = new();
     private int _highlightedIndex = -1;
     private readonly List<Bookmark> _bookmarks = new();
+    private int _noteReturnIndex = -1;
 
     private static readonly Dictionary<string, string> LanguageToTtsCode = new()
     {
@@ -68,6 +69,9 @@ public partial class MainWindow : Window
         _tts.ReadingUpdate += OnReadingUpdate;
         _tts.ReadingEnded += OnReadingEnded;
         _tts.PlaybackFailed += OnPlaybackFailed;
+        _tts.NotePromptRequested += OnNotePromptRequested;
+        _tts.SpeechProgress += OnSpeechProgress;
+        _tts.SegmentProvider = index => _epub.GetSpeechSegments(index);
 
         PreviewKeyDown += Window_PreviewKeyDown;
 
@@ -81,6 +85,7 @@ public partial class MainWindow : Window
             _closing = true;
             _noticeTimer.Stop();
             _autosaveTimer.Stop();
+            _sleepTimer.Stop();
             FlushPendingSpeedSave();
 
             _playback.Stop();
@@ -125,6 +130,9 @@ public partial class MainWindow : Window
 
         _tocWidth = Math.Clamp(ReadPreferenceDouble("toc_width", 280), 200, 360);
         _tocOpen = ReadPreferenceBool("toc_open", false);
+        _tts.StopAtNotes = ReadPreferenceBool("notes_stop", false);
+        InitializeGuidedReading();
+        LoadTypography();
         RestoreWindowPlacement();
 
         var savedVoice = _settings.Preferences["voice"]?.ToString();
@@ -141,6 +149,7 @@ public partial class MainWindow : Window
         {
             ThemeService.ApplyTitleBarTheme(this);
             InitSpeed();
+            ApplyTypography();
             RefreshAllUI();
             ApplyTocVisibility();
             UpdateControlsState();
@@ -168,6 +177,9 @@ public partial class MainWindow : Window
     private void OnReadingEnded()
     {
         UpdatePlayButton();
+        ClearPhraseHighlight();
+        StopSleepTimer();
+
         if (_closing || !IsLoaded)
             return;
 
@@ -177,11 +189,39 @@ public partial class MainWindow : Window
     private void OnPlaybackFailed(string message)
     {
         UpdatePlayButton();
+        ClearPhraseHighlight();
+        StopSleepTimer();
+
         if (_closing || !IsLoaded || _ttsErrorShown)
             return;
 
         _ttsErrorShown = true;
         MessageBox.Show(message, _lang.T("error"));
+    }
+
+    /// <summary>
+    /// A leitura encontrou uma nota com a opção "parar nas notas" ligada.
+    /// O aviso fica visível até o ouvinte escolher.
+    /// </summary>
+    private void OnNotePromptRequested(NotePromptEventArgs e)
+    {
+        if (_closing || !IsLoaded)
+            return;
+
+        _noticeTimer.Stop();
+        NoticeText.Text = _lang.T("note_prompt");
+        NoticeText.Visibility = Visibility.Visible;
+        UpdatePlayButton();
+    }
+
+    private void ResolveNotePrompt(bool readNote)
+    {
+        if (!_tts.IsAwaitingNote)
+            return;
+
+        _tts.ResolveNotePrompt(readNote);
+        HideNotice();
+        UpdatePlayButton();
     }
 
     // ============================================================
@@ -192,6 +232,36 @@ public partial class MainWindow : Window
     {
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var modifiers = Keyboard.Modifiers;
+
+        // A nota está esperando uma decisão: Enter ouve, Esc segue o texto.
+        if (_tts.IsAwaitingNote)
+        {
+            if (key == Key.Enter)
+            {
+                ResolveNotePrompt(true);
+                e.Handled = true;
+                return;
+            }
+
+            if (key == Key.Escape)
+            {
+                ResolveNotePrompt(false);
+                e.Handled = true;
+                return;
+            }
+        }
+
+        // O clique na nota leva ao ponto dela; Backspace volta ao texto.
+        if (key == Key.Back && _noteReturnIndex >= 0 && _epub.HasContent())
+        {
+            var target = Math.Clamp(
+                _noteReturnIndex, 0, _epub.GetTotalParagraphs() - 1);
+            _noteReturnIndex = -1;
+            _playback.MoveTo(target);
+            ShowNotice(_lang.T("note_back"));
+            e.Handled = true;
+            return;
+        }
 
         if (key == Key.Escape && _tocOpen)
         {

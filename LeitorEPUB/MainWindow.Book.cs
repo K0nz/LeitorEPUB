@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -67,20 +68,29 @@ public partial class MainWindow
             }
 
             HideNotice();
+            _noteReturnIndex = -1;
             BookTitle.Text = string.IsNullOrWhiteSpace(_epub.Title)
                 ? Path.GetFileName(path)
                 : _epub.Title;
             BookTitle.ToolTip = string.IsNullOrWhiteSpace(_epub.Author) ? null : _epub.Author;
 
-            _bookmarks.Clear();
-            _bookmarks.AddRange(_settings.LoadBookmarks(_epub.CurrentFile));
-
             var progress = _settings.LoadProgress(_epub.CurrentFile);
-            if (progress != null &&
-                progress.GlobalIndex >= 0 &&
-                progress.GlobalIndex < _epub.GetTotalParagraphs())
+            var totalParagraphs = _epub.GetTotalParagraphs();
+            var legacyTotal = progress?.TotalParagraphs ?? 0;
+
+            // As notas deixaram de ocupar posições no texto. Um progresso
+            // salvo pela versão antiga é convertido pela proporção para o
+            // ouvinte não voltar para o começo do livro.
+            var startIndex = 0;
+            if (progress != null)
             {
-                _epub.GlobalIndex = progress.GlobalIndex;
+                startIndex = progress.GlobalIndex;
+                if (legacyTotal > 0 && legacyTotal != totalParagraphs)
+                    startIndex = _epub.MapLegacyIndex(startIndex, legacyTotal);
+
+                if (startIndex < 0 || startIndex >= totalParagraphs)
+                    startIndex = 0;
+
                 if (progress.Speed > 0)
                 {
                     _currentSpeed = ClosestSpeed(progress.Speed);
@@ -88,10 +98,9 @@ public partial class MainWindow
                     UpdateSpeedDisplay();
                 }
             }
-            else
-            {
-                _epub.GlobalIndex = 0;
-            }
+
+            _epub.GlobalIndex = startIndex;
+            MigrateBookmarks(legacyTotal);
 
             AlignVoiceWithBook();
             ShowParagraph();
@@ -107,6 +116,57 @@ public partial class MainWindow
             Mouse.OverrideCursor = previousCursor;
             _opening = false;
         }
+    }
+
+    /// <summary>
+    /// Reencontra os marcadores depois que as notas saíram do fluxo. A prévia
+    /// do texto é a pista mais confiável; a proporção fica como reserva.
+    /// </summary>
+    private void MigrateBookmarks(int legacyTotal)
+    {
+        _bookmarks.Clear();
+
+        var loaded = _settings.LoadBookmarks(_epub.CurrentFile);
+        var total = _epub.GetTotalParagraphs();
+        if (loaded.Count == 0 || total <= 0)
+            return;
+
+        var changed = false;
+        var used = new HashSet<int>();
+
+        foreach (var bookmark in loaded)
+        {
+            var hint = bookmark.GlobalIndex;
+            if (legacyTotal > 0 && legacyTotal != total)
+                hint = _epub.MapLegacyIndex(hint, legacyTotal);
+            hint = Math.Clamp(hint, 0, total - 1);
+
+            var found = _epub.FindParagraphByPreview(bookmark.Preview, hint);
+            var index = found >= 0 ? found : hint;
+            var chapterTitle = _epub.GetChapterAt(index)?.Title ?? bookmark.ChapterTitle;
+
+            if (index != bookmark.GlobalIndex ||
+                !string.Equals(chapterTitle, bookmark.ChapterTitle, StringComparison.Ordinal))
+            {
+                changed = true;
+            }
+
+            bookmark.GlobalIndex = index;
+            bookmark.ChapterTitle = chapterTitle;
+
+            // Dois marcadores antigos podem cair no mesmo parágrafo quando
+            // o trecho entre eles era uma nota removida.
+            if (!used.Add(index))
+            {
+                changed = true;
+                continue;
+            }
+
+            _bookmarks.Add(bookmark);
+        }
+
+        if (changed)
+            _settings.SaveBookmarks(_epub.CurrentFile, _bookmarks);
     }
 
     /// <summary>
@@ -339,8 +399,12 @@ public partial class MainWindow
         _renderedChapter = null;
         _renderedDocument = null;
         _renderedParagraphs.Clear();
+        _phraseLayouts.Clear();
+        ClearPhraseHighlight();
         _highlightedIndex = -1;
         _bookmarks.Clear();
+        _noteReturnIndex = -1;
+        StopSleepTimer();
 
         StatusText.Text = _lang.T("messages_no_book_open");
         ChapterList.Items.Clear();
@@ -352,12 +416,28 @@ public partial class MainWindow
 
     private void AlignVoiceWithBook()
     {
-        if (!_tts.IsAvailable || string.IsNullOrWhiteSpace(_epub.Language))
+        if (!_tts.IsAvailable)
             return;
 
-        // Respeita uma voz escolhida explicitamente pelo usuário.
+        // A voz escolhida para este livro vence qualquer preferência geral.
+        var bookVoice = _settings.LoadBookVoice(_epub.CurrentFile);
+        if (!string.IsNullOrWhiteSpace(bookVoice))
+        {
+            if (_tts.SetVoiceByDescription(bookVoice))
+                return;
+
+            // A voz pode ter sido removida do Windows. Descarta apenas esta
+            // escolha e deixa a abertura do livro seguir normalmente.
+            _settings.SaveBookVoice(_epub.CurrentFile, null);
+            AppLog.Write("A voz salva deste livro não está mais disponível: " + bookVoice);
+        }
+
+        if (string.IsNullOrWhiteSpace(_epub.Language))
+            return;
+
+        // Sem escolha para o livro, vale a voz padrão do aplicativo.
         var savedVoice = _settings.Preferences["voice"]?.ToString();
-        if (!string.IsNullOrEmpty(savedVoice))
+        if (!string.IsNullOrWhiteSpace(savedVoice) && _tts.SetVoiceByDescription(savedVoice))
             return;
 
         var current = _tts.GetCurrentVoiceLanguageCode();

@@ -94,6 +94,12 @@ public partial class MainWindow
 
     private void PlayButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_tts.IsAwaitingNote)
+        {
+            ResolveNotePrompt(false);
+            return;
+        }
+
         if (!_epub.HasContent())
             return;
 

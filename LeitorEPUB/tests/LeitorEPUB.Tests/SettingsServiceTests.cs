@@ -61,6 +61,48 @@ public class SettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void BookVoice_RoundTripAndIsolatedPerBook()
+    {
+        var otherBook = Path.Combine(_directory, "outro.epub");
+        File.WriteAllText(otherBook, "outro");
+
+        var service = new SettingsService(_directory);
+        Assert.True(service.SaveBookVoice(_bookPath, "Microsoft Maria"));
+        Assert.True(service.SaveBookVoice(otherBook, "Microsoft Zira"));
+
+        var reloaded = new SettingsService(_directory);
+
+        Assert.Equal("Microsoft Maria", reloaded.LoadBookVoice(_bookPath));
+        Assert.Equal("Microsoft Zira", reloaded.LoadBookVoice(otherBook));
+    }
+
+    [Fact]
+    public void BookVoice_ClearRemovesOnlyThatBook()
+    {
+        var otherBook = Path.Combine(_directory, "outro.epub");
+        File.WriteAllText(otherBook, "outro");
+
+        var service = new SettingsService(_directory);
+        service.SaveBookVoice(_bookPath, "Microsoft Maria");
+        service.SaveBookVoice(otherBook, "Microsoft Zira");
+
+        Assert.True(service.SaveBookVoice(_bookPath, null));
+
+        Assert.Null(service.LoadBookVoice(_bookPath));
+        Assert.Equal("Microsoft Zira", service.LoadBookVoice(otherBook));
+    }
+
+    [Fact]
+    public void CorruptBookVoicesFallBackToNoChoice()
+    {
+        File.WriteAllText(Path.Combine(_directory, "book_voices.json"), "não é json");
+
+        var service = new SettingsService(_directory);
+
+        Assert.Null(service.LoadBookVoice(_bookPath));
+    }
+
+    [Fact]
     public void Bookmarks_RoundTripSortedByIndex()
     {
         var service = new SettingsService(_directory);
@@ -110,6 +152,7 @@ public class SettingsServiceTests : IDisposable
         Assert.True(service.SavePreferences());
         Assert.True(service.SaveProgress(_bookPath, 1, 2, 1.0));
         Assert.True(service.SaveBookmarks(_bookPath, new[] { new Bookmark { GlobalIndex = 1 } }));
+        Assert.True(service.SaveBookVoice(_bookPath, "Microsoft Maria"));
 
         Assert.True(service.DeleteAllData());
 
@@ -117,6 +160,7 @@ public class SettingsServiceTests : IDisposable
         Assert.Equal("system", reloaded.Preferences["theme"]?.ToString());
         Assert.Null(reloaded.LoadProgress(_bookPath));
         Assert.Empty(reloaded.LoadBookmarks(_bookPath));
+        Assert.Null(reloaded.LoadBookVoice(_bookPath));
     }
 
     public void Dispose()

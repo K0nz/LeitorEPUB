@@ -6,13 +6,32 @@
     "exit": "Beenden",
     "settings": "Einstellungen",
     "about": "Über",
-    "delete_data": "Daten löschen"
+    "delete_data": "Daten löschen",
+    "sleep_timer": "Stoppen nach"
   },
   "settings": {
     "voice": "Stimme",
     "language": "Sprache",
     "theme": "Design",
-    "speed": "Geschwindigkeit"
+    "speed": "Geschwindigkeit",
+    "typography": "Typografie",
+    "notes": "Notizen",
+    "listening": "Vorlesen",
+    "follow_reading": "Gesprochenen Text verfolgen",
+    "paragraph_pause": "Pause zwischen Absätzen"
+  },
+  "pause": {
+    "none": "Keine Pause",
+    "short": "Kurz (0,4 s)",
+    "medium": "Mittel (0,8 s)",
+    "long": "Lang (1,5 s)"
+  },
+  "sleep": {
+    "off": "Aus",
+    "minutes": "{0} Min.",
+    "remaining": "⏱ {0}",
+    "armed": "Die Wiedergabe stoppt in {0}.",
+    "paused": "Wiedergabe durch den Timer pausiert. Leertaste zum Fortsetzen."
   },
   "themes": {
     "light": "Hell",
@@ -39,7 +58,7 @@
     "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > EPUB öffnen zum Starten.",
     "save_before_exit": "Möchten Sie den Fortschritt vor dem Beenden speichern?",
     "book_closed": "Buch erfolgreich geschlossen.",
-    "about_text": "EPUB-Reader\n\nVersion 1.3.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
+    "about_text": "EPUB-Reader\n\nVersion 1.4.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
   },
   "title": "EPUB-Leser",
   "cancel": "Abbrechen",
@@ -81,5 +100,35 @@
   "shortcuts_chapters": "Vorheriges / nächstes Kapitel",
   "shortcuts_toggle_toc": "Kapitelliste ein-/ausblenden",
   "shortcuts_close_toc": "Kapitelliste schließen",
-  "shortcuts_speed": "Geschwindigkeit erhöhen / verringern"
+  "shortcuts_speed": "Geschwindigkeit erhöhen / verringern",
+  "settings_notes_auto": "Notiz lesen und automatisch zurückkehren",
+  "settings_notes_ask": "Bei Notizen anhalten und auf Befehl warten",
+  "note_tooltip": "Notiz: {0}",
+  "link_go_to_target": "Zu dieser Stelle springen",
+  "note_prompt": "Notiz. Enter liest sie; Esc fährt fort.",
+  "note_return_hint": "Rücktaste kehrt zum Text zurück.",
+  "note_back": "Zurück zum Text.",
+  "note_continue": "Weiter",
+  "read_from_here": "Liest ab hier.",
+  "shortcuts_click_read": "In den Text klicken: ab diesem Absatz lesen",
+  "shortcuts_note_prompt": "Notiz hören / Text fortsetzen",
+  "shortcuts_note_return": "Von der Notiz zum Text zurückkehren",
+  "typography": {
+    "title": "Typografie",
+    "intro": "Passen Sie die Darstellung des Textes an. Das Vorlesen bleibt unverändert.",
+    "font": "Schriftart",
+    "size": "Textgröße",
+    "line_spacing": "Zeilenabstand",
+    "width": "Textbreite",
+    "paragraph_spacing": "Absatzabstand",
+    "alignment": "Ausrichtung",
+    "align_natural": "Natürlich",
+    "align_justify": "Blocksatz",
+    "preview": "Vorschau",
+    "sample": "Das Vorlesen bleibt gleich. Dies ist nur der Text auf dem Bildschirm, für alle, die gern mitlesen. Passen Sie Schriftart, Größe und Abstand an, bis es angenehm ist.",
+    "sample_short": "Die Stimme bleibt das Wichtigste.",
+    "reset": "Standard wiederherstellen",
+    "apply": "Anwenden",
+    "hint": "Die Änderungen gelten für alle Bücher."
+  }
 }

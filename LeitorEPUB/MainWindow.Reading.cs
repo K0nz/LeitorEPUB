@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LeitorEPUB.Helpers;
+using LeitorEPUB.Models;
 using LeitorEPUB.Services;
 
 namespace LeitorEPUB;
@@ -35,6 +36,7 @@ public partial class MainWindow
         MenuSearch.IsEnabled = hasBook;
         MenuAddBookmark.IsEnabled = hasBook;
         MenuBookmarks.IsEnabled = hasBook;
+        MenuSleepTimer.IsEnabled = hasBook;
         PrevButton.IsEnabled = hasBook;
         NextButton.IsEnabled = hasBook;
         PlayButton.IsEnabled = hasBook;
@@ -48,6 +50,13 @@ public partial class MainWindow
     /// </summary>
     private void UpdatePlayButton()
     {
+        if (_tts.IsAwaitingNote)
+        {
+            PlayButton.Content = _lang.T("note_continue");
+            PlayButton.ToolTip = _lang.T("note_prompt");
+            return;
+        }
+
         PlayButton.Content = _playback.IsSpeaking
             ? _lang.T("toolbar_pause")
             : _lang.T("toolbar_play");
@@ -160,12 +169,15 @@ public partial class MainWindow
             return;
         }
 
+        ClearPhraseHighlight();
+        _phraseLayouts.Clear();
+
         var rtl = ReadingIsRightToLeft;
         var doc = new FlowDocument
         {
-            FontFamily = TextArea.FontFamily,
-            FontSize = TextArea.FontSize,
-            LineHeight = 27,
+            FontFamily = new FontFamily(_typography.FontFamily),
+            FontSize = _typography.FontSize,
+            LineHeight = TypographyHelper.GetLineHeight(_typography),
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight
         };
         _renderedParagraphs.Clear();
@@ -174,14 +186,19 @@ public partial class MainWindow
         {
             var paragraph = new Paragraph
             {
-                Margin = new Thickness(0, 0, 0, 10),
+                Margin = new Thickness(0, 0, 0, _typography.ParagraphSpacing),
                 BorderBrush = Brushes.Transparent
             };
             ApplyParagraphDirection(paragraph, rtl);
-            paragraph.Inlines.Add(new Run(chapter.Paragraphs[i]));
+            var layout = AddParagraphInlines(
+                paragraph, chapter.Paragraphs[i], chapter.GlobalStart + i);
+            if (layout != null)
+                _phraseLayouts[paragraph] = layout;
             doc.Blocks.Add(paragraph);
             _renderedParagraphs.Add(paragraph);
         }
+
+        AddEndNotes(doc, chapter, rtl);
 
         TextArea.Document = doc;
         _renderedDocument = doc;
@@ -189,6 +206,215 @@ public partial class MainWindow
         _highlightedIndex = -1;
         ApplyReadingDirection();
         UpdateHighlight(currentParaInChapter);
+    }
+
+    /// <summary>
+    /// Monta o texto do parágrafo com os links reais. Notas viram um link
+    /// curto (o próprio número no texto); links externos ficam como texto
+    /// simples, por segurança.
+    /// </summary>
+    /// <remarks>
+    /// O texto é dividido em frases curtas, e cada frase guarda os elementos
+    /// visuais que precisam mudar de cor durante a fala. A divisão não altera
+    /// o texto lido: serve só para o destaque acompanhar a voz.
+    /// </remarks>
+    private PhraseLayout? AddParagraphInlines(
+        Paragraph paragraph, ParagraphInfo info, int globalIndex)
+    {
+        var text = info.Text;
+        if (string.IsNullOrEmpty(text))
+            return null;
+
+        var layout = new PhraseLayout();
+        layout.Phrases.AddRange(SpeechGuideHelper.SplitPhrases(text));
+        foreach (var _ in layout.Phrases)
+            layout.Inlines.Add(new List<Inline>());
+
+        Inline CreateInline(int start, int end, TextLink? link)
+        {
+            var value = text[start..end];
+
+            if (link == null)
+                return new Run(value);
+
+            if (link.IsNote && !string.IsNullOrWhiteSpace(link.NoteText))
+            {
+                var hyperlink = new Hyperlink(new Run(value))
+                {
+                    Tag = new NoteLinkTag(globalIndex, link),
+                    ToolTip = _lang.T("note_tooltip", Shorten(link.NoteText, 420))
+                };
+                hyperlink.SetResourceReference(
+                    TextElement.ForegroundProperty, "FocusBrush");
+                hyperlink.Click += NoteLink_Click;
+                return hyperlink;
+            }
+
+            if (!link.IsExternal && link.TargetGlobalIndex >= 0)
+            {
+                var hyperlink = new Hyperlink(new Run(value))
+                {
+                    Tag = link.TargetGlobalIndex,
+                    ToolTip = _lang.T("link_go_to_target")
+                };
+                hyperlink.SetResourceReference(
+                    TextElement.ForegroundProperty, "FocusBrush");
+                hyperlink.Click += InternalLink_Click;
+                return hyperlink;
+            }
+
+            // Links externos são apenas lidos; não criam hiperlink.
+            return new Run(value);
+        }
+
+        void AddRange(int start, int end, TextLink? link)
+        {
+            var cursor = start;
+            while (cursor < end)
+            {
+                var phraseIndex = -1;
+                var chunkEnd = end;
+
+                for (var i = 0; i < layout.Phrases.Count; i++)
+                {
+                    var phrase = layout.Phrases[i];
+                    if (cursor >= phrase.Start && cursor < phrase.End)
+                    {
+                        phraseIndex = i;
+                        chunkEnd = Math.Min(end, phrase.End);
+                        break;
+                    }
+
+                    if (cursor < phrase.Start)
+                    {
+                        chunkEnd = Math.Min(end, phrase.Start);
+                        break;
+                    }
+                }
+
+                if (chunkEnd <= cursor)
+                    chunkEnd = end;
+
+                var inline = CreateInline(cursor, chunkEnd, link);
+                paragraph.Inlines.Add(inline);
+                if (phraseIndex >= 0)
+                    layout.Inlines[phraseIndex].Add(inline);
+
+                cursor = chunkEnd;
+            }
+        }
+
+        var textCursor = 0;
+        foreach (var link in info.Links)
+        {
+            if (link.Start < textCursor || link.Start >= text.Length)
+                continue;
+
+            var linkEnd = Math.Min(link.End, text.Length);
+            if (linkEnd <= link.Start)
+                continue;
+
+            if (link.Start > textCursor)
+                AddRange(textCursor, link.Start, null);
+
+            AddRange(link.Start, linkEnd, link);
+            textCursor = linkEnd;
+        }
+
+        if (textCursor < text.Length)
+            AddRange(textCursor, text.Length, null);
+
+        return layout;
+    }
+
+    private void AddEndNotes(FlowDocument doc, Chapter chapter, bool rtl)
+    {
+        if (chapter.EndNotes.Count == 0)
+            return;
+
+        var separator = new Paragraph
+        {
+            Margin = new Thickness(0, _typography.ParagraphSpacing * 2, 0,
+                _typography.ParagraphSpacing)
+        };
+        ApplyParagraphDirection(separator, rtl);
+        separator.TextAlignment = TextAlignment.Center;
+        separator.Inlines.Add(new Run("• • •")
+        {
+            Foreground = Brushes.Gray
+        });
+        doc.Blocks.Add(separator);
+
+        var heading = new Paragraph
+        {
+            Margin = new Thickness(0, 0, 0, _typography.ParagraphSpacing),
+            FontWeight = FontWeights.Bold,
+            FontSize = Math.Max(12, _typography.FontSize * 0.95)
+        };
+        ApplyParagraphDirection(heading, rtl);
+        heading.Inlines.Add(new Run(_lang.T("settings_notes")));
+        doc.Blocks.Add(heading);
+
+        foreach (var note in chapter.EndNotes)
+        {
+            if (string.IsNullOrWhiteSpace(note))
+                continue;
+
+            var paragraph = new Paragraph
+            {
+                Margin = new Thickness(0, 0, 0, _typography.ParagraphSpacing),
+                FontSize = Math.Max(11, _typography.FontSize * 0.88),
+                FontStyle = FontStyles.Italic
+            };
+            ApplyParagraphDirection(paragraph, rtl);
+            paragraph.Inlines.Add(new Run(note));
+            doc.Blocks.Add(paragraph);
+        }
+    }
+
+    private static string Shorten(string? text, int limit)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        var clean = text.Trim();
+        return clean.Length <= limit ? clean : clean[..limit].TrimEnd() + "…";
+    }
+
+    private sealed record NoteLinkTag(int ParagraphIndex, TextLink Link);
+
+    private void NoteLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Hyperlink hyperlink ||
+            hyperlink.Tag is not NoteLinkTag tag)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var wasPlaying = _playback.IsPlaying;
+
+        // O link leva ao ponto do texto em que a nota será lida. A voz já
+        // lê a nota no meio da frase; o clique serve para quem está olhando.
+        if (tag.ParagraphIndex != _epub.GlobalIndex || !wasPlaying)
+        {
+            _noteReturnIndex = _epub.GlobalIndex;
+            _playback.MoveTo(tag.ParagraphIndex);
+        }
+
+        if (!wasPlaying)
+            _playback.Start();
+
+        ShowNotice(_lang.T("note_return_hint"));
+    }
+
+    private void InternalLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Hyperlink hyperlink || hyperlink.Tag is not int target)
+            return;
+
+        e.Handled = true;
+        _playback.MoveTo(target);
     }
 
     /// <summary>
@@ -223,9 +449,11 @@ public partial class MainWindow
         UpdateNavigationToolTips(rtl);
     }
 
-    private static void ApplyParagraphDirection(Paragraph paragraph, bool rtl)
+    private void ApplyParagraphDirection(Paragraph paragraph, bool rtl)
     {
-        paragraph.TextAlignment = rtl ? TextAlignment.Right : TextAlignment.Left;
+        paragraph.TextAlignment = TypographyHelper.IsJustified(_typography)
+            ? TextAlignment.Justify
+            : rtl ? TextAlignment.Right : TextAlignment.Left;
         paragraph.FlowDirection = rtl
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
@@ -261,6 +489,14 @@ public partial class MainWindow
         if (index >= 0 && index < _renderedParagraphs.Count)
             SetHighlight(_renderedParagraphs[index], true);
 
+        // Ao trocar de parágrafo, a frase anterior não deve continuar acesa.
+        if (_highlightedPhraseParagraph != null &&
+            (index < 0 || index >= _renderedParagraphs.Count ||
+             !ReferenceEquals(_renderedParagraphs[index], _highlightedPhraseParagraph)))
+        {
+            ClearPhraseHighlight();
+        }
+
         _highlightedIndex = index;
 
         if (index >= 0 && index < _renderedParagraphs.Count)
@@ -271,19 +507,31 @@ public partial class MainWindow
             _pendingBringIntoView = Dispatcher.BeginInvoke(new Action(() =>
             {
                 _pendingBringIntoView = null;
-                try { _renderedParagraphs[index].BringIntoView(); } catch { }
+                try
+                {
+                    ScrollPointerIntoView(
+                        _renderedParagraphs[index].ContentStart, force: false);
+                }
+                catch { }
             }), DispatcherPriority.Loaded);
         }
     }
 
     private static readonly SolidColorBrush HighlightDark =
-        CreateFrozenBrush(Color.FromRgb(70, 70, 0));
+        CreateFrozenBrush(Color.FromRgb(58, 58, 24));
     private static readonly SolidColorBrush HighlightLight =
-        CreateFrozenBrush(Color.FromRgb(255, 255, 0));
+        CreateFrozenBrush(Color.FromRgb(255, 248, 214));
     private static readonly SolidColorBrush AccentDark =
-        CreateFrozenBrush(Color.FromRgb(210, 180, 40));
+        CreateFrozenBrush(Color.FromRgb(150, 132, 42));
     private static readonly SolidColorBrush AccentLight =
-        CreateFrozenBrush(Color.FromRgb(180, 140, 0));
+        CreateFrozenBrush(Color.FromRgb(176, 146, 0));
+    private static readonly SolidColorBrush PhraseDark =
+        CreateFrozenBrush(Color.FromRgb(92, 81, 21));
+    private static readonly SolidColorBrush PhraseLight =
+        CreateFrozenBrush(Color.FromRgb(255, 224, 138));
+
+    private static SolidColorBrush PhraseBrush =>
+        ThemeService.IsDarkMode ? PhraseDark : PhraseLight;
 
     private static SolidColorBrush CreateFrozenBrush(Color color)
     {
@@ -307,6 +555,13 @@ public partial class MainWindow
     {
         for (var i = 0; i < _renderedParagraphs.Count; i++)
             SetHighlight(_renderedParagraphs[i], i == _highlightedIndex);
+
+        if (_highlightedPhraseInlines.Count == 0)
+            return;
+
+        var brush = PhraseBrush;
+        foreach (var inline in _highlightedPhraseInlines)
+            SetInlineBackground(inline, brush);
     }
 
     // ============================================================

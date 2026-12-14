@@ -6,13 +6,32 @@
     "exit": "Exit",
     "settings": "Settings",
     "about": "About",
-    "delete_data": "Delete Data"
+    "delete_data": "Delete Data",
+    "sleep_timer": "Stop after"
   },
   "settings": {
     "voice": "Voice",
     "language": "Language",
     "theme": "Theme",
-    "speed": "Speed"
+    "speed": "Speed",
+    "typography": "Typography",
+    "notes": "Notes",
+    "listening": "Spoken reading",
+    "follow_reading": "Follow the spoken text",
+    "paragraph_pause": "Pause between paragraphs"
+  },
+  "pause": {
+    "none": "No pause",
+    "short": "Short (0.4 s)",
+    "medium": "Medium (0.8 s)",
+    "long": "Long (1.5 s)"
+  },
+  "sleep": {
+    "off": "Off",
+    "minutes": "{0} min",
+    "remaining": "⏱ {0}",
+    "armed": "Reading will stop in {0}.",
+    "paused": "Reading paused by the timer. Press Space to continue."
   },
   "themes": {
     "light": "Light",
@@ -39,7 +58,7 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.3.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.4.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -81,5 +100,35 @@
   "shortcuts_chapters": "Previous / next chapter",
   "shortcuts_toggle_toc": "Show / hide chapter list",
   "shortcuts_close_toc": "Close chapter list",
-  "shortcuts_speed": "Increase / decrease speed"
+  "shortcuts_speed": "Increase / decrease speed",
+  "settings_notes_auto": "Read the note and return automatically",
+  "settings_notes_ask": "Stop at notes and wait for a command",
+  "note_tooltip": "Note: {0}",
+  "link_go_to_target": "Go to this passage",
+  "note_prompt": "Note. Enter reads it; Esc continues.",
+  "note_return_hint": "Backspace returns to the text.",
+  "note_back": "Back to the text.",
+  "note_continue": "Continue",
+  "read_from_here": "Reading from here.",
+  "shortcuts_click_read": "Click the text: read from that paragraph",
+  "shortcuts_note_prompt": "Read the note / continue the text",
+  "shortcuts_note_return": "Return from the note to the text",
+  "typography": {
+    "title": "Typography",
+    "intro": "Adjust how the text looks. Reading aloud does not change.",
+    "font": "Font",
+    "size": "Text size",
+    "line_spacing": "Line spacing",
+    "width": "Text width",
+    "paragraph_spacing": "Paragraph spacing",
+    "alignment": "Alignment",
+    "align_natural": "Natural",
+    "align_justify": "Justified",
+    "preview": "Preview",
+    "sample": "Reading aloud stays the same. This is only the text on screen, for those who also like to follow with their eyes. Adjust the font, size and spacing until it feels comfortable.",
+    "sample_short": "The voice remains the main thing.",
+    "reset": "Restore defaults",
+    "apply": "Apply",
+    "hint": "Changes apply to all books."
+  }
 }

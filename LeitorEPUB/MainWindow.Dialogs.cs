@@ -135,6 +135,9 @@ public partial class MainWindow
             "Ctrl+D: " + _lang.T("menu_add_bookmark"),
             "Ctrl+B: " + _lang.T("menu_bookmarks"),
             "Space: " + _lang.T("toolbar_play") + " / " + _lang.T("toolbar_pause"),
+            "Enter / Esc: " + _lang.T("shortcuts_note_prompt"),
+            "Backspace: " + _lang.T("shortcuts_note_return"),
+            _lang.T("shortcuts_click_read"),
             "PageUp / " + previousArrow + ": " + _lang.T("toolbar_previous"),
             "PageDown / " + nextArrow + ": " + _lang.T("toolbar_next"),
             "Home / End: " + _lang.T("shortcuts_book_bounds"),
@@ -191,10 +194,20 @@ public partial class MainWindow
             {
                 // O Name é a identidade estável; a Description pode estar
                 // vazia ou repetida entre vozes.
-                _settings.Preferences["voice"] = string.IsNullOrWhiteSpace(selected.Name)
+                var voiceId = string.IsNullOrWhiteSpace(selected.Name)
                     ? Helpers.VoiceHelper.GetLabel(selected)
                     : selected.Name;
+
+                _settings.Preferences["voice"] = voiceId;
                 _settings.SavePreferences();
+
+                // Com um livro aberto, a escolha também fica guardada nele.
+                // Assim cada livro volta com a sua voz, sem mudar os outros.
+                if (_epub.HasContent() && !string.IsNullOrWhiteSpace(_epub.CurrentFile) &&
+                    !_settings.SaveBookVoice(_epub.CurrentFile, voiceId))
+                {
+                    Helpers.AppLog.Write("Não foi possível salvar a voz deste livro.");
+                }
 
                 // A direção da leitura acompanha a língua da voz ativa.
                 ApplyReadingDirection();
