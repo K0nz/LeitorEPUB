@@ -73,17 +73,27 @@ public class SettingsService
         }
     }
 
-    public ReadingProgress? LoadProgress(string filePath)
+    public ReadingProgress? LoadProgress(string filePath, string? bookKey = null)
     {
         try
         {
             if (!File.Exists(_progressPath))
                 return null;
 
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             var json = File.ReadAllText(_progressPath);
             var data = JsonConvert.DeserializeObject<Dictionary<string, ReadingProgress>>(json);
-            return data != null && data.TryGetValue(hash, out var progress) ? progress : null;
+            if (data == null)
+                return null;
+
+            if (data.TryGetValue(key, out var progress))
+                return progress;
+
+            // Dados da versão 1.4 e anteriores eram indexados pelo caminho.
+            return key != legacyKey && data.TryGetValue(legacyKey, out var legacy)
+                ? legacy
+                : null;
         }
         catch
         {
@@ -91,11 +101,17 @@ public class SettingsService
         }
     }
 
-    public bool SaveProgress(string filePath, int globalIndex, int totalParagraphs, double speed)
+    public bool SaveProgress(
+        string filePath,
+        int globalIndex,
+        int totalParagraphs,
+        double speed,
+        string? bookKey = null)
     {
         try
         {
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             Dictionary<string, ReadingProgress> data;
 
             if (File.Exists(_progressPath))
@@ -109,7 +125,9 @@ public class SettingsService
                 data = new Dictionary<string, ReadingProgress>();
             }
 
-            data[hash] = new ReadingProgress
+            MigrateLegacyEntry(data, key, legacyKey);
+
+            data[key] = new ReadingProgress
             {
                 File = filePath,
                 GlobalIndex = globalIndex,
@@ -132,18 +150,25 @@ public class SettingsService
     /// perder quando a posição é recalculada ou o livro é aberto pela primeira
     /// vez.
     /// </summary>
-    public string? LoadBookVoice(string filePath)
+    public string? LoadBookVoice(string filePath, string? bookKey = null)
     {
         try
         {
             if (!File.Exists(_bookVoicesPath))
                 return null;
 
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             var json = File.ReadAllText(_bookVoicesPath);
             var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
-            return data != null && data.TryGetValue(hash, out var voice)
-                ? voice
+            if (data == null)
+                return null;
+
+            if (data.TryGetValue(key, out var voice))
+                return voice;
+
+            return key != legacyKey && data.TryGetValue(legacyKey, out var legacy)
+                ? legacy
                 : null;
         }
         catch
@@ -152,11 +177,12 @@ public class SettingsService
         }
     }
 
-    public bool SaveBookVoice(string filePath, string? voice)
+    public bool SaveBookVoice(string filePath, string? voice, string? bookKey = null)
     {
         try
         {
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             Dictionary<string, string> data;
 
             if (File.Exists(_bookVoicesPath))
@@ -170,10 +196,18 @@ public class SettingsService
                 data = new Dictionary<string, string>();
             }
 
+            MigrateLegacyEntry(data, key, legacyKey);
+
             if (string.IsNullOrWhiteSpace(voice))
-                data.Remove(hash);
+            {
+                data.Remove(key);
+                if (key != legacyKey)
+                    data.Remove(legacyKey);
+            }
             else
-                data[hash] = voice.Trim();
+            {
+                data[key] = voice.Trim();
+            }
 
             WriteAtomic(_bookVoicesPath, JsonConvert.SerializeObject(data, Formatting.Indented));
             return true;
@@ -184,18 +218,27 @@ public class SettingsService
         }
     }
 
-    public List<Bookmark> LoadBookmarks(string filePath)
+    public List<Bookmark> LoadBookmarks(string filePath, string? bookKey = null)
     {
         try
         {
             if (!File.Exists(_bookmarksPath))
                 return new List<Bookmark>();
 
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             var json = File.ReadAllText(_bookmarksPath);
             var data = JsonConvert.DeserializeObject<Dictionary<string, List<Bookmark>>>(json);
-            return data != null && data.TryGetValue(hash, out var bookmarks) && bookmarks != null
-                ? bookmarks
+            if (data == null)
+                return new List<Bookmark>();
+
+            if (data.TryGetValue(key, out var bookmarks) && bookmarks != null)
+                return bookmarks;
+
+            return key != legacyKey &&
+                   data.TryGetValue(legacyKey, out var legacy) &&
+                   legacy != null
+                ? legacy
                 : new List<Bookmark>();
         }
         catch
@@ -204,11 +247,15 @@ public class SettingsService
         }
     }
 
-    public bool SaveBookmarks(string filePath, IEnumerable<Bookmark> bookmarks)
+    public bool SaveBookmarks(
+        string filePath,
+        IEnumerable<Bookmark> bookmarks,
+        string? bookKey = null)
     {
         try
         {
-            var hash = Helpers.FileHelper.ComputeHash(filePath);
+            var key = ResolveKey(filePath, bookKey);
+            var legacyKey = LegacyKey(filePath);
             Dictionary<string, List<Bookmark>> data;
 
             if (File.Exists(_bookmarksPath))
@@ -222,7 +269,9 @@ public class SettingsService
                 data = new Dictionary<string, List<Bookmark>>();
             }
 
-            data[hash] = bookmarks?.OrderBy(b => b.GlobalIndex).ToList() ?? new List<Bookmark>();
+            MigrateLegacyEntry(data, key, legacyKey);
+
+            data[key] = bookmarks?.OrderBy(b => b.GlobalIndex).ToList() ?? new List<Bookmark>();
             WriteAtomic(_bookmarksPath, JsonConvert.SerializeObject(data, Formatting.Indented));
             return true;
         }
@@ -250,6 +299,36 @@ public class SettingsService
 
         Preferences = DefaultPreferences();
         return success;
+    }
+
+    private static string ResolveKey(string filePath, string? bookKey)
+    {
+        return string.IsNullOrWhiteSpace(bookKey)
+            ? LegacyKey(filePath)
+            : bookKey.Trim();
+    }
+
+    private static string LegacyKey(string filePath) =>
+        Helpers.FileHelper.ComputeHash(filePath);
+
+    /// <summary>
+    /// Move uma entrada antiga do caminho para a nova identidade do livro,
+    /// preservando os dados até que o chamador grave o valor atualizado.
+    /// </summary>
+    private static void MigrateLegacyEntry<T>(
+        Dictionary<string, T> data,
+        string key,
+        string legacyKey)
+    {
+        if (key == legacyKey)
+            return;
+
+        if (!data.TryGetValue(legacyKey, out var legacy))
+            return;
+
+        data.Remove(legacyKey);
+        if (!data.ContainsKey(key))
+            data[key] = legacy;
     }
 
     private static void WriteAtomic(string path, string content)

@@ -121,6 +121,8 @@ public partial class MainWindow
 
     private void UpdateStatusText()
     {
+        UpdateBookProgress();
+
         if (_epub.HasContent())
         {
             var chapter = _epub.GetCurrentChapter();

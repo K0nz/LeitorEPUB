@@ -7,7 +7,8 @@
     "settings": "Configuración",
     "about": "Acerca de",
     "delete_data": "Borrar datos",
-    "sleep_timer": "Parar después de"
+    "sleep_timer": "Parar después de",
+    "associate_epub": "Abrir EPUB con doble clic..."
   },
   "settings": {
     "voice": "Voz",
@@ -58,7 +59,7 @@
     "no_book_open": "Ningún libro abierto. Use Archivo > Abrir EPUB para comenzar.",
     "save_before_exit": "¿Desea guardar el progreso antes de salir?",
     "book_closed": "Libro cerrado exitosamente.",
-    "about_text": "Lector EPUB\n\nVersión 1.4.0\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
+    "about_text": "Lector EPUB\n\nVersión 1.5.0\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
   },
   "title": "Lector EPUB",
   "cancel": "Cancelar",
@@ -130,5 +131,10 @@
     "reset": "Restaurar valores",
     "apply": "Aplicar",
     "hint": "Los cambios se aplican a todos los libros."
-  }
+  },
+  "empty_tagline": "Tus libros, en voz alta.",
+  "association_title": "Abrir EPUB con doble clic",
+  "association_done": "Listo. Leitor EPUB está asociado con archivos .epub en este equipo.",
+  "association_needs_default": "Leitor EPUB se añadió a la lista de aplicaciones para abrir .epub. Si Windows sigue abriendo otro programa al hacer doble clic, elige Leitor EPUB como aplicación predeterminada en Configuración > Aplicaciones predeterminadas.",
+  "association_error": "No se pudieron asociar los archivos .epub."
 }

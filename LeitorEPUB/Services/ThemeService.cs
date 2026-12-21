@@ -71,37 +71,43 @@ public static class ThemeService
 
         if (IsDarkMode)
         {
-            resources["BackgroundBrush"] = new SolidColorBrush(Color.FromRgb(30, 30, 30));
-            resources["ForegroundBrush"] = new SolidColorBrush(Colors.White);
-            resources["TextBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(40, 40, 40));
-            resources["ButtonBrush"] = new SolidColorBrush(Color.FromRgb(50, 50, 50));
-            resources["ButtonHoverBrush"] = new SolidColorBrush(Color.FromRgb(80, 80, 80));
-            resources["ButtonPressedBrush"] = new SolidColorBrush(Color.FromRgb(105, 105, 105));
-            resources["FocusBrush"] = new SolidColorBrush(Color.FromRgb(127, 178, 255));
-            resources["BorderBrush"] = new SolidColorBrush(Color.FromRgb(70, 70, 70));
-            resources["ChoiceBrush"] = new SolidColorBrush(Color.FromRgb(60, 60, 60));
-            resources["PanelBrush"] = new SolidColorBrush(Color.FromRgb(35, 35, 35));
-            resources["MenuBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(35, 35, 35));
-            resources["MenuItemHoverBrush"] = new SolidColorBrush(Color.FromRgb(70, 70, 70));
-            resources["SubMenuBrush"] = new SolidColorBrush(Color.FromRgb(45, 45, 45));
-            resources["SubMenuBorderBrush"] = new SolidColorBrush(Color.FromRgb(70, 70, 70));
+            resources["BackgroundBrush"] = new SolidColorBrush(Color.FromRgb(27, 24, 21));
+            resources["ForegroundBrush"] = new SolidColorBrush(Color.FromRgb(244, 238, 230));
+            resources["MutedForegroundBrush"] = new SolidColorBrush(Color.FromRgb(183, 172, 159));
+            resources["TextBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(36, 32, 28));
+            resources["ButtonBrush"] = new SolidColorBrush(Color.FromRgb(48, 42, 37));
+            resources["ButtonHoverBrush"] = new SolidColorBrush(Color.FromRgb(62, 54, 48));
+            resources["ButtonPressedBrush"] = new SolidColorBrush(Color.FromRgb(75, 65, 57));
+            resources["FocusBrush"] = new SolidColorBrush(Color.FromRgb(230, 165, 126));
+            resources["AccentBrush"] = new SolidColorBrush(Color.FromRgb(217, 121, 80));
+            resources["AccentSoftBrush"] = new SolidColorBrush(Color.FromRgb(83, 54, 42));
+            resources["BorderBrush"] = new SolidColorBrush(Color.FromRgb(68, 59, 51));
+            resources["ChoiceBrush"] = new SolidColorBrush(Color.FromRgb(42, 37, 33));
+            resources["PanelBrush"] = new SolidColorBrush(Color.FromRgb(33, 29, 25));
+            resources["MenuBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(33, 29, 25));
+            resources["MenuItemHoverBrush"] = new SolidColorBrush(Color.FromRgb(62, 54, 48));
+            resources["SubMenuBrush"] = new SolidColorBrush(Color.FromRgb(42, 37, 33));
+            resources["SubMenuBorderBrush"] = new SolidColorBrush(Color.FromRgb(68, 59, 51));
         }
         else
         {
-            resources["BackgroundBrush"] = new SolidColorBrush(Colors.White);
-            resources["ForegroundBrush"] = new SolidColorBrush(Colors.Black);
-            resources["TextBackgroundBrush"] = new SolidColorBrush(Colors.White);
-            resources["ButtonBrush"] = new SolidColorBrush(Color.FromRgb(240, 240, 240));
-            resources["ButtonHoverBrush"] = new SolidColorBrush(Color.FromRgb(230, 230, 230));
-            resources["ButtonPressedBrush"] = new SolidColorBrush(Color.FromRgb(216, 216, 216));
-            resources["FocusBrush"] = new SolidColorBrush(Color.FromRgb(45, 108, 223));
-            resources["BorderBrush"] = new SolidColorBrush(Color.FromRgb(210, 210, 210));
-            resources["ChoiceBrush"] = new SolidColorBrush(Colors.White);
-            resources["PanelBrush"] = new SolidColorBrush(Color.FromRgb(245, 245, 245));
-            resources["MenuBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(245, 245, 245));
-            resources["MenuItemHoverBrush"] = new SolidColorBrush(Color.FromRgb(230, 230, 230));
-            resources["SubMenuBrush"] = new SolidColorBrush(Colors.White);
-            resources["SubMenuBorderBrush"] = new SolidColorBrush(Color.FromRgb(210, 210, 210));
+            resources["BackgroundBrush"] = new SolidColorBrush(Color.FromRgb(251, 248, 242));
+            resources["ForegroundBrush"] = new SolidColorBrush(Color.FromRgb(36, 33, 29));
+            resources["MutedForegroundBrush"] = new SolidColorBrush(Color.FromRgb(109, 101, 91));
+            resources["TextBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(255, 253, 248));
+            resources["ButtonBrush"] = new SolidColorBrush(Color.FromRgb(241, 234, 224));
+            resources["ButtonHoverBrush"] = new SolidColorBrush(Color.FromRgb(232, 222, 209));
+            resources["ButtonPressedBrush"] = new SolidColorBrush(Color.FromRgb(220, 208, 192));
+            resources["FocusBrush"] = new SolidColorBrush(Color.FromRgb(178, 84, 47));
+            resources["AccentBrush"] = new SolidColorBrush(Color.FromRgb(178, 84, 47));
+            resources["AccentSoftBrush"] = new SolidColorBrush(Color.FromRgb(240, 216, 203));
+            resources["BorderBrush"] = new SolidColorBrush(Color.FromRgb(222, 211, 196));
+            resources["ChoiceBrush"] = new SolidColorBrush(Color.FromRgb(255, 253, 248));
+            resources["PanelBrush"] = new SolidColorBrush(Color.FromRgb(244, 237, 227));
+            resources["MenuBackgroundBrush"] = new SolidColorBrush(Color.FromRgb(244, 237, 227));
+            resources["MenuItemHoverBrush"] = new SolidColorBrush(Color.FromRgb(232, 222, 209));
+            resources["SubMenuBrush"] = new SolidColorBrush(Color.FromRgb(255, 253, 248));
+            resources["SubMenuBorderBrush"] = new SolidColorBrush(Color.FromRgb(222, 211, 196));
         }
 
         foreach (Window window in Application.Current.Windows)

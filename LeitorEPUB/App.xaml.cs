@@ -10,21 +10,50 @@ namespace LeitorEPUB;
 /// </summary>
 public partial class App : Application
 {
+    private SingleInstanceHelper? _singleInstance;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
+        // "Abrir com" do Explorer entrega o caminho em e.Args.
+        var initialFile = FileDropHelper.GetFirstEpubPath(e.Args);
+
+        _singleInstance = new SingleInstanceHelper();
+        if (!_singleInstance.IsFirstInstance)
+        {
+            // O Windows abriu outro .epub com o leitor já em execução: entrega
+            // o arquivo à janela existente e evita duas sessões concorrentes.
+            if (SingleInstanceHelper.TrySend(initialFile, TimeSpan.FromSeconds(3)))
+            {
+                Shutdown();
+                return;
+            }
+        }
+
         var window = new MainWindow();
         MainWindow = window;
 
-        // "Abrir com" do Explorer entrega o caminho em e.Args. A abertura
-        // espera o Loaded para não competir com a restauração de velocidade.
-        var initialFile = FileDropHelper.GetFirstEpubPath(e.Args);
+        // A abertura espera o Loaded para não competir com a restauração de
+        // velocidade e da geometria da janela.
         if (initialFile != null)
             window.Loaded += (s, args) => window.OpenFromShell(initialFile);
 
         window.Show();
+
+        _singleInstance.StartListening(path => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            window.ActivateReaderWindow();
+            if (!string.IsNullOrWhiteSpace(path))
+                window.OpenFromShell(path);
+        })));
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _singleInstance?.Dispose();
+        base.OnExit(e);
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

@@ -3,20 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         
-        <SolidColorBrush x:Key="BackgroundBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="ForegroundBrush" Color="#000000"/>
-        <SolidColorBrush x:Key="TextBackgroundBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="ButtonBrush" Color="#F0F0F0"/>
-        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#E6E6E6"/>
-        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#D8D8D8"/>
-        <SolidColorBrush x:Key="FocusBrush" Color="#2D6CDF"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#D2D2D2"/>
-        <SolidColorBrush x:Key="ChoiceBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#F5F5F5"/>
-        <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#F5F5F5"/>
-        <SolidColorBrush x:Key="MenuItemHoverBrush" Color="#E6E6E6"/>
-        <SolidColorBrush x:Key="SubMenuBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="SubMenuBorderBrush" Color="#D2D2D2"/>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#FBF8F2"/>
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#24211D"/>
+        <SolidColorBrush x:Key="MutedForegroundBrush" Color="#6D655B"/>
+        <SolidColorBrush x:Key="TextBackgroundBrush" Color="#FFFDF8"/>
+        <SolidColorBrush x:Key="ButtonBrush" Color="#F1EAE0"/>
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#E8DED1"/>
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#DCD0C0"/>
+        <SolidColorBrush x:Key="FocusBrush" Color="#B2542F"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#B2542F"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#F0D8CB"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#DED3C4"/>
+        <SolidColorBrush x:Key="ChoiceBrush" Color="#FFFDF8"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#F4EDE3"/>
+        <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#F4EDE3"/>
+        <SolidColorBrush x:Key="MenuItemHoverBrush" Color="#E8DED1"/>
+        <SolidColorBrush x:Key="SubMenuBrush" Color="#FFFDF8"/>
+        <SolidColorBrush x:Key="SubMenuBorderBrush" Color="#DED3C4"/>
+
+        <Style x:Key="BookProgressBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="PART_Track">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
+                            <Border x:Name="PART_Indicator"
+                                    Background="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Left" CornerRadius="2"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style x:Key="ControlButton" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource ButtonBrush}"/>

@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using HtmlAgilityPack;
 using VersOne.Epub;
+using LeitorEPUB.Helpers;
 using LeitorEPUB.Models;
 
 namespace LeitorEPUB.Services;
@@ -81,9 +82,11 @@ public class EpubService
         new(StringComparer.OrdinalIgnoreCase);
 
     public string CurrentFile { get; private set; } = string.Empty;
+    public string BookKey { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Author { get; private set; } = string.Empty;
     public string Language { get; private set; } = string.Empty;
+    public byte[]? CoverImage { get; private set; }
     public string LastError { get; private set; } = string.Empty;
     public List<Chapter> Chapters { get; private set; } = new();
     public List<string> AllParagraphs { get; private set; } = new();
@@ -98,6 +101,8 @@ public class EpubService
             var book = EpubReader.ReadBook(filePath);
 
             CurrentFile = filePath;
+            BookKey = BuildBookKey(book, filePath);
+            CoverImage = book.CoverImage;
             Title = CleanText(book.Title);
             Author = CleanText(book.Author);
             if (string.IsNullOrWhiteSpace(Author) && book.AuthorList != null)
@@ -158,6 +163,8 @@ public class EpubService
         catch (Exception ex)
         {
             CurrentFile = string.Empty;
+            BookKey = string.Empty;
+            CoverImage = null;
             Title = string.Empty;
             Author = string.Empty;
             Language = string.Empty;
@@ -165,6 +172,38 @@ public class EpubService
             LastError = ex.Message;
             return false;
         }
+    }
+
+    /// <summary>
+    /// Prefere o identificador editorial do pacote EPUB. Se ele faltar ou for
+    /// fraco (algo como "unknown"), usa uma impressão SHA-256 do arquivo.
+    /// </summary>
+    private static string BuildBookKey(EpubBook book, string filePath)
+    {
+        var package = book.Schema?.Package;
+        var identifiers = package?.Metadata?.Identifiers;
+
+        if (identifiers != null && identifiers.Count > 0)
+        {
+            var selected = !string.IsNullOrWhiteSpace(package?.UniqueIdentifier)
+                ? identifiers.FirstOrDefault(identifier =>
+                    string.Equals(identifier.Id, package!.UniqueIdentifier,
+                        StringComparison.OrdinalIgnoreCase))
+                : null;
+
+            selected ??= identifiers.FirstOrDefault(identifier =>
+                !string.IsNullOrWhiteSpace(identifier.Identifier));
+
+            if (selected != null)
+            {
+                var key = BookIdentityHelper.CreateKeyFromIdentifier(
+                    selected.Scheme, selected.Identifier);
+                if (!string.IsNullOrEmpty(key))
+                    return key;
+            }
+        }
+
+        return BookIdentityHelper.CreateKeyFromFile(filePath);
     }
 
     private void ResetState()
@@ -185,6 +224,8 @@ public class EpubService
     public void CloseBook()
     {
         CurrentFile = string.Empty;
+        BookKey = string.Empty;
+        CoverImage = null;
         Title = string.Empty;
         Author = string.Empty;
         Language = string.Empty;

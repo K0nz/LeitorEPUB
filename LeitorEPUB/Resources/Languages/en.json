@@ -7,7 +7,8 @@
     "settings": "Settings",
     "about": "About",
     "delete_data": "Delete Data",
-    "sleep_timer": "Stop after"
+    "sleep_timer": "Stop after",
+    "associate_epub": "Open EPUB with a double-click..."
   },
   "settings": {
     "voice": "Voice",
@@ -58,7 +59,7 @@
     "no_book_open": "No book open. Use File > Open EPUB to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.4.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.5.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -130,5 +131,10 @@
     "reset": "Restore defaults",
     "apply": "Apply",
     "hint": "Changes apply to all books."
-  }
+  },
+  "empty_tagline": "Your books, out loud.",
+  "association_title": "Open EPUB with a double-click",
+  "association_done": "Done. Leitor EPUB is now associated with .epub files on this computer.",
+  "association_needs_default": "Leitor EPUB was added to the list of apps that can open .epub files. If Windows still opens another program when you double-click, choose Leitor EPUB as the default app in Settings > Default apps.",
+  "association_error": "Could not associate .epub files."
 }

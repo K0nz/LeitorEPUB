@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Speech.Synthesis;
 using System.Threading;
@@ -48,15 +51,7 @@ public sealed class SpeechProgressEventArgs : EventArgs
 
 public class TtsService : IPlaybackEngine
 {
-    private SpeechSynthesizer? _synthesizer;
-    private CancellationTokenSource? _cts;
-    private Task _readingTask = Task.CompletedTask;
-    private readonly object _lock = new();
-    private readonly Queue<PendingSpeech> _pendingSpeech = new();
-    private int _sessionId;
-    private NoteWait? _noteWait;
-    private SpeechContext? _activeSpeech;
-    private int _paragraphPauseMs;
+    private enum EngineKind { None, Sapi, Kokoro, Piper }
 
     private sealed class SpeechContext
     {
@@ -79,7 +74,81 @@ public class TtsService : IPlaybackEngine
 
         public SpeechContext? Context { get; set; }
         public string? Error { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public long SpokenMs { get; set; }
+        public bool UseExactProgress { get; set; }
+        public int ProgressStart { get; set; }
+        public int ProgressLength { get; set; }
+        public double ProgressBaseMs { get; set; }
+        public double ProgressDurationMs { get; set; }
+        public double PlaybackElapsedMs { get; set; }
     }
+
+    private sealed class NeuralPrefetchState
+    {
+        public List<string> Paragraphs { get; init; } = new();
+        public int PlanParagraph { get; set; }
+        public IReadOnlyList<SpeechSegment>? PlanSegments { get; set; }
+        public int PlanSegment { get; set; }
+        public List<SpeechTextSplitter.SpeechChunk>? PlanChunks { get; set; }
+        public int PlanChunk { get; set; }
+        public bool Finished { get; set; }
+        public Dictionary<(int Paragraph, int Segment, int Chunk), NeuralChunkJob> Jobs { get; } = new();
+        public Dictionary<(int Paragraph, int Segment), bool> NoteDecisions { get; } = new();
+    }
+
+    private readonly record struct NeuralPlanItem(
+        int ParagraphIndex,
+        int SegmentIndex,
+        int ChunkIndex,
+        SpeechSegment Segment,
+        SpeechTextSplitter.SpeechChunk Chunk);
+
+    private sealed class NeuralChunkJob
+    {
+        public NeuralChunkJob(
+            int paragraphIndex,
+            int segmentIndex,
+            int chunkIndex,
+            SpeechTextSplitter.SpeechChunk chunk,
+            Task<SynthesizedAudio> synthesis)
+        {
+            ParagraphIndex = paragraphIndex;
+            SegmentIndex = segmentIndex;
+            ChunkIndex = chunkIndex;
+            Chunk = chunk;
+            Synthesis = synthesis;
+        }
+
+        public int ParagraphIndex { get; }
+        public int SegmentIndex { get; }
+        public int ChunkIndex { get; }
+        public SpeechTextSplitter.SpeechChunk Chunk { get; }
+        public Task<SynthesizedAudio> Synthesis { get; }
+    }
+
+    // Mantém algumas frases já sintetizadas além da que está tocando, inclusive
+    // atravessando parágrafos. Isso absorve frases mais lentas de sintetizar sem
+    // abrir silêncios longos entre um trecho e outro.
+    private const int NeuralPrefetchWindow = 8;
+
+    private SpeechSynthesizer? _synthesizer;
+    private EngineKind _engine = EngineKind.None;
+    private EngineKind _fallbackEngine = EngineKind.None;
+    private NeuralTtsClient? _kokoroClient;
+    private NeuralTtsClient? _piperClient;
+    private readonly Dictionary<string, string> _piperModelPaths = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, KokoroVoiceSpec> _kokoroSpecs = new(StringComparer.OrdinalIgnoreCase);
+    private CancellationTokenSource? _cts;
+    private Task _readingTask = Task.CompletedTask;
+    private readonly object _lock = new();
+    private readonly Queue<PendingSpeech> _pendingSpeech = new();
+    private int _sessionId;
+    private NoteWait? _noteWait;
+    private PendingSpeech? _activeSpeech;
+    private int _paragraphPauseMs;
+    private Timer? _progressTimer;
+    private int _progressBusy;
 
     public List<VoiceInfo> AvailableVoices { get; private set; } = new();
     public string CurrentVoice { get; private set; } = string.Empty;
@@ -89,7 +158,7 @@ public class TtsService : IPlaybackEngine
     public string CurrentLanguage { get; private set; } = "pt";
     public string InitializationError { get; private set; } = string.Empty;
     public string PlaybackError { get; private set; } = string.Empty;
-    public bool IsAvailable => _synthesizer != null && AvailableVoices.Count > 0;
+    public bool IsAvailable => _engine != EngineKind.None && AvailableVoices.Count > 0;
     public bool IsPlaying { get; private set; }
     public bool IsPaused { get; private set; }
 
@@ -153,40 +222,229 @@ public class TtsService : IPlaybackEngine
         ["ja"] = "411", ["ko"] = "412", ["it"] = "410"
     };
 
-    public TtsService()
+    public TtsService() : this(null, true)
+    {
+    }
+
+    internal TtsService(NeuralInstallations? installations, bool initializeSapi)
     {
         try
         {
-            _synthesizer = new SpeechSynthesizer();
-            _synthesizer.SetOutputToDefaultAudioDevice();
-
-            var allVoices = _synthesizer.GetInstalledVoices();
-            AvailableVoices = allVoices
-                .Where(v => v != null && v.Enabled && v.VoiceInfo != null)
-                .Select(v => v.VoiceInfo)
-                .ToList();
+            InitializeNeuralVoices(installations);
+            if (initializeSapi)
+                InitializeSapi();
 
             if (AvailableVoices.Count == 0)
             {
-                InitializationError = "Nenhuma voz habilitada no Windows.";
-                _synthesizer.Dispose();
-                _synthesizer = null;
+                InitializationError =
+                    "Nenhuma voz disponível no Windows. Instale uma voz SAPI ou as vozes neurais Kokoro/Piper.";
+                DisposeSynthesizer();
+                _engine = EngineKind.None;
                 return;
             }
 
-            _synthesizer.SpeakCompleted += OnSpeakCompleted;
-            _synthesizer.SpeakProgress += OnSpeakProgress;
-            _synthesizer.SelectVoice(AvailableVoices[0].Name);
-            CurrentVoiceName = AvailableVoices[0].Name;
-            CurrentVoice = VoiceLabel(AvailableVoices[0]);
+            _progressTimer ??= new Timer(OnProgressTick, null, 100, 100);
+            var first = AvailableVoices[0];
+            _engine = EngineForVoice(first.Name);
+            CurrentVoiceName = first.Name;
+            CurrentVoice = VoiceLabel(first);
+            if (_engine == EngineKind.Sapi && _synthesizer != null)
+            {
+                try { _synthesizer.SelectVoice(first.Name); } catch { }
+            }
         }
         catch (Exception ex)
         {
             InitializationError = ex.Message;
-            try { _synthesizer?.Dispose(); } catch { }
-            _synthesizer = null;
+            DisposeSynthesizer();
+            _engine = EngineKind.None;
             AvailableVoices.Clear();
         }
+    }
+
+    private void InitializeNeuralVoices(NeuralInstallations? installations = null)
+    {
+        if (installations == null)
+        {
+            try
+            {
+                installations = NeuralInstallations.Discover();
+            }
+            catch
+            {
+                return;
+            }
+        }
+
+        var voices = new List<VoiceInfo>();
+
+        if (installations.Kokoro != null)
+        {
+            _kokoroClient = new NeuralTtsClient(
+                NeuralBackend.Kokoro,
+                installations.Kokoro.PythonPath,
+                installations.Kokoro.WorkerScript,
+                installations.Kokoro.ModelPath,
+                installations.Kokoro.VoicesPath);
+
+            foreach (var spec in NeuralVoiceCatalog.Kokoro)
+            {
+                if (!_kokoroSpecs.ContainsKey(spec.Name))
+                    _kokoroSpecs[spec.Name] = spec;
+                voices.Add(new VoiceInfo
+                {
+                    Name = spec.Name,
+                    Description = spec.Description,
+                    Culture = spec.Culture,
+                    Gender = spec.Gender,
+                    LanguageTag = spec.LanguageTag,
+                    Enabled = true
+                });
+            }
+        }
+
+        if (installations.Piper != null)
+        {
+            _piperClient = new NeuralTtsClient(
+                NeuralBackend.Piper,
+                installations.Piper.PythonPath,
+                installations.Piper.WorkerScript);
+
+            foreach (var model in installations.Piper.Voices)
+            {
+                _piperModelPaths[model.Voice.Name] = model.ModelPath;
+                voices.Add(model.Voice);
+            }
+        }
+
+        if (voices.Count > 0)
+            AvailableVoices = voices;
+    }
+
+    private void InitializeSapi()
+    {
+        SpeechSynthesizer? synthesizer = null;
+        try
+        {
+            synthesizer = new SpeechSynthesizer();
+            try { synthesizer.SetOutputToDefaultAudioDevice(); } catch { }
+
+            var installed = synthesizer.GetInstalledVoices()
+                .Where(v => v != null && v.Enabled && v.VoiceInfo != null)
+                .Select(v => v.VoiceInfo)
+                .ToList();
+
+            if (installed.Count == 0)
+            {
+                try { synthesizer.Dispose(); } catch { }
+                return;
+            }
+
+            var wrappers = installed.Select(ConvertSapiVoice).ToList();
+            synthesizer.SpeakCompleted += OnSpeakCompleted;
+            synthesizer.SpeakProgress += OnSpeakProgress;
+            try { synthesizer.SelectVoice(installed[0].Name); } catch { }
+
+            _synthesizer = synthesizer;
+            _fallbackEngine = EngineKind.Sapi;
+
+            var merged = AvailableVoices.ToList();
+            var seen = new HashSet<string>(merged.Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
+            foreach (var voice in wrappers)
+            {
+                if (seen.Add(voice.Name))
+                    merged.Add(voice);
+            }
+            AvailableVoices = merged;
+        }
+        catch (Exception ex)
+        {
+            InitializationError = ex.Message;
+            try
+            {
+                if (synthesizer != null)
+                {
+                    synthesizer.SpeakCompleted -= OnSpeakCompleted;
+                    synthesizer.SpeakProgress -= OnSpeakProgress;
+                    synthesizer.Dispose();
+                }
+            }
+            catch { }
+            _synthesizer = null;
+            _fallbackEngine = EngineKind.None;
+        }
+    }
+
+    private static VoiceInfo ConvertSapiVoice(System.Speech.Synthesis.VoiceInfo voice)
+    {
+        var gender = voice.Gender switch
+        {
+            System.Speech.Synthesis.VoiceGender.Female => VoiceGender.Female,
+            System.Speech.Synthesis.VoiceGender.Male => VoiceGender.Male,
+            System.Speech.Synthesis.VoiceGender.Neutral => VoiceGender.Neutral,
+            _ => VoiceGender.NotSet
+        };
+        var culture = voice.Culture ?? CultureInfo.InvariantCulture;
+        return new VoiceInfo
+        {
+            Name = voice.Name ?? string.Empty,
+            Description = voice.Description ?? string.Empty,
+            Culture = culture,
+            Gender = gender,
+            LanguageTag = culture.Name,
+            Enabled = true
+        };
+    }
+
+    private EngineKind EngineForVoice(string? voiceName)
+    {
+        if (string.IsNullOrWhiteSpace(voiceName))
+            return EngineKind.None;
+        if (_kokoroClient != null && _kokoroSpecs.ContainsKey(voiceName))
+            return EngineKind.Kokoro;
+        if (_piperClient != null && _piperModelPaths.ContainsKey(voiceName))
+            return EngineKind.Piper;
+        if (_fallbackEngine == EngineKind.Sapi && _synthesizer != null &&
+            AvailableVoices.Any(v =>
+                !NeuralVoiceCatalog.IsNeuralVoice(v.Name) &&
+                string.Equals(v.Name, voiceName, StringComparison.OrdinalIgnoreCase)))
+        {
+            return EngineKind.Sapi;
+        }
+        return EngineKind.None;
+    }
+
+    private NeuralTtsClient? NeuralClientFor(EngineKind kind)
+    {
+        return kind switch
+        {
+            EngineKind.Kokoro => _kokoroClient,
+            EngineKind.Piper => _piperClient,
+            _ => null
+        };
+    }
+
+    /// <summary>Indica se alguma voz neural (Piper ou Kokoro) está instalada.</summary>
+    public bool HasNeuralVoices => _kokoroClient != null || _piperClient != null;
+
+    public bool IsNeuralVoiceReference(string? voiceReference)
+    {
+        var voice = FindVoiceByReference(voiceReference);
+        if (voice == null)
+            return false;
+        var kind = EngineForVoice(voice.Name);
+        return kind is EngineKind.Kokoro or EngineKind.Piper;
+    }
+
+    private VoiceInfo? FindVoiceByReference(string? voiceReference)
+    {
+        if (string.IsNullOrWhiteSpace(voiceReference))
+            return null;
+
+        return AvailableVoices.FirstOrDefault(v =>
+            string.Equals(v.Name, voiceReference, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(v.Description, voiceReference, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(VoiceHelper.GetLabel(v), voiceReference, StringComparison.OrdinalIgnoreCase));
     }
 
     public bool StartReading(List<string> paragraphs, int startIndex, bool startPaused = false)
@@ -218,7 +476,10 @@ public class TtsService : IPlaybackEngine
             if (cts.IsCancellationRequested || session != _sessionId)
                 return;
 
-            await ReadAsync(paragraphs, startIndex, cts.Token, session).ConfigureAwait(false);
+            if (_engine is EngineKind.Kokoro or EngineKind.Piper)
+                await ReadNeuralAsync(paragraphs, startIndex, cts.Token, session).ConfigureAwait(false);
+            else
+                await ReadAsync(paragraphs, startIndex, cts.Token, session).ConfigureAwait(false);
         });
 
         return true;
@@ -315,7 +576,7 @@ public class TtsService : IPlaybackEngine
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine(
+            Debug.WriteLine(
                 "Falha ao montar os trechos de fala: " + ex.Message);
         }
 
@@ -379,6 +640,404 @@ public class TtsService : IPlaybackEngine
         wait?.Completion.TrySetCanceled();
     }
 
+    // ------------------------------------------------------------------
+    // Vozes neurais: síntese antecipada entre frases e parágrafos
+    // ------------------------------------------------------------------
+
+    private async Task ReadNeuralAsync(
+        List<string> paragraphs,
+        int startIndex,
+        CancellationToken ct,
+        int session)
+    {
+        var index = startIndex;
+        var completed = false;
+        var client = NeuralClientFor(_engine);
+        NeuralPrefetchState? prefetch = null;
+
+        try
+        {
+            if (client == null)
+                throw new InvalidOperationException("Motor de voz neural indisponível.");
+
+            var voiceName = CurrentVoiceName;
+            KokoroVoiceSpec? kokoroSpec = null;
+            string? modelPath = null;
+            if (_engine == EngineKind.Kokoro)
+            {
+                if (!_kokoroSpecs.TryGetValue(voiceName, out kokoroSpec))
+                    throw new InvalidOperationException("A voz Kokoro selecionada não está no catálogo.");
+            }
+            else if (!_piperModelPaths.TryGetValue(voiceName, out modelPath))
+            {
+                throw new InvalidOperationException("O modelo da voz Piper selecionada não foi encontrado.");
+            }
+
+            prefetch = new NeuralPrefetchState
+            {
+                Paragraphs = paragraphs,
+                PlanParagraph = startIndex
+            };
+
+            while (index < paragraphs.Count)
+            {
+                ct.ThrowIfCancellationRequested();
+                await WaitWhilePausedAsync(ct).ConfigureAwait(false);
+                ct.ThrowIfCancellationRequested();
+                RaiseUpdate(index, session);
+
+                var segments = BuildSpeechSegments(paragraphs, index);
+                for (var segmentIndex = 0; segmentIndex < segments.Count; segmentIndex++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    await WaitWhilePausedAsync(ct).ConfigureAwait(false);
+                    ct.ThrowIfCancellationRequested();
+
+                    var segment = segments[segmentIndex];
+                    if (segment.IsNote && StopAtNotes && !string.IsNullOrWhiteSpace(segment.Text))
+                    {
+                        var readNote = await WaitForNoteChoiceAsync(
+                            index, segment.Text, session, ct).ConfigureAwait(false);
+                        // A decisão também libera (ou pula) a pré-síntese do trecho.
+                        prefetch.NoteDecisions[(index, segmentIndex)] = readNote;
+                        if (!readNote)
+                            continue;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(segment.Text))
+                        continue;
+
+                    var chunks = SpeechTextSplitter.Split(segment.Text);
+                    if (chunks.Count == 0)
+                        continue;
+
+                    await SpeakNeuralSegmentAsync(
+                        prefetch, client, kokoroSpec, modelPath,
+                        index, segmentIndex, segment, chunks, session, ct).ConfigureAwait(false);
+                }
+
+                // A pausa opcional entre parágrafos acontece com a pré-síntese
+                // do próximo trecho já em andamento, para não somar latência.
+                if (index < paragraphs.Count - 1 && ParagraphPauseMs > 0)
+                    await Task.Delay(ParagraphPauseMs, ct).ConfigureAwait(false);
+
+                index++;
+            }
+
+            completed = index >= paragraphs.Count;
+        }
+        catch (OperationCanceledException)
+        {
+            // Parada normal solicitada pelo usuário.
+        }
+        catch (Exception ex)
+        {
+            PlaybackError = ex.Message;
+            if (session == _sessionId && client != null)
+            {
+                try { client.CancelAll(); } catch { }
+            }
+            RaisePlaybackFailed(ex.Message);
+        }
+        finally
+        {
+            if (prefetch != null)
+                DiscardNeuralJobs(prefetch);
+            if (session == _sessionId)
+            {
+                IsPlaying = false;
+                IsPaused = false;
+            }
+        }
+
+        if (completed && session == _sessionId && !ct.IsCancellationRequested)
+            RaiseEnded(session);
+    }
+
+    private async Task SpeakNeuralSegmentAsync(
+        NeuralPrefetchState prefetch,
+        NeuralTtsClient client,
+        KokoroVoiceSpec? kokoroSpec,
+        string? modelPath,
+        int paragraphIndex,
+        int segmentIndex,
+        SpeechSegment segment,
+        List<SpeechTextSplitter.SpeechChunk> chunks,
+        int session,
+        CancellationToken ct)
+    {
+        var request = new PendingSpeech
+        {
+            Text = segment.Text,
+            Context = new SpeechContext
+            {
+                ParagraphIndex = paragraphIndex,
+                SourceStart = segment.SourceStart,
+                IsNote = segment.IsNote,
+                Session = session
+            },
+            UseExactProgress = true
+        };
+
+        ct.ThrowIfCancellationRequested();
+        lock (_lock)
+        {
+            _activeSpeech = request;
+        }
+
+        try
+        {
+            for (var chunkIndex = 0; chunkIndex < chunks.Count; chunkIndex++)
+            {
+                ct.ThrowIfCancellationRequested();
+                await WaitWhilePausedAsync(ct).ConfigureAwait(false);
+                ct.ThrowIfCancellationRequested();
+
+                ScheduleNeuralAhead(prefetch, client, kokoroSpec, modelPath, ct);
+                var key = (paragraphIndex, segmentIndex, chunkIndex);
+                if (!prefetch.Jobs.TryGetValue(key, out var job))
+                {
+                    // Defensivo: se o planejador parou antes deste trecho, agenda
+                    // o pedido atual diretamente para não interromper a fala.
+                    job = CreateNeuralJob(prefetch, client, kokoroSpec, modelPath,
+                        paragraphIndex, segmentIndex, chunkIndex, chunks[chunkIndex], ct);
+                }
+
+                SynthesizedAudio audio;
+                try
+                {
+                    audio = await job.Synthesis.WaitAsync(ct).ConfigureAwait(false);
+                }
+                finally
+                {
+                    prefetch.Jobs.Remove(key);
+                }
+
+                // Mantém o worker abastecido enquanto o áudio atual toca.
+                ScheduleNeuralAhead(prefetch, client, kokoroSpec, modelPath, ct);
+
+                try
+                {
+                    long baseMs;
+                    lock (_lock)
+                    {
+                        baseMs = request.SpokenMs;
+                        request.ProgressStart = job.Chunk.Start;
+                        request.ProgressLength = job.Chunk.Length;
+                        request.ProgressBaseMs = baseMs;
+                        request.ProgressDurationMs = audio.DurationMs;
+                        request.PlaybackElapsedMs = 0;
+                    }
+
+                    await WaitWhilePausedAsync(ct).ConfigureAwait(false);
+                    ct.ThrowIfCancellationRequested();
+                    await client.PlayAsync(audio.Path, ct).ConfigureAwait(false);
+
+                    lock (_lock)
+                    {
+                        request.SpokenMs = Math.Max(
+                            request.SpokenMs,
+                            (long)Math.Round(baseMs + audio.DurationMs));
+                        request.ProgressDurationMs = 0;
+                        request.PlaybackElapsedMs = 0;
+                    }
+                }
+                finally
+                {
+                    TryDeleteFile(audio.Path);
+                }
+            }
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                if (ReferenceEquals(_activeSpeech, request))
+                    _activeSpeech = null;
+            }
+        }
+    }
+
+    private void ScheduleNeuralAhead(
+        NeuralPrefetchState prefetch,
+        NeuralTtsClient client,
+        KokoroVoiceSpec? kokoroSpec,
+        string? modelPath,
+        CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        while (!prefetch.Finished && prefetch.Jobs.Count < NeuralPrefetchWindow)
+        {
+            if (!TryGetNextNeuralPlanItem(prefetch, out var item))
+                break;
+
+            var key = (item.ParagraphIndex, item.SegmentIndex, item.ChunkIndex);
+            if (prefetch.Jobs.ContainsKey(key))
+                continue;
+
+            CreateNeuralJob(prefetch, client, kokoroSpec, modelPath,
+                item.ParagraphIndex, item.SegmentIndex, item.ChunkIndex, item.Chunk, ct);
+        }
+    }
+
+    private NeuralChunkJob CreateNeuralJob(
+        NeuralPrefetchState prefetch,
+        NeuralTtsClient client,
+        KokoroVoiceSpec? kokoroSpec,
+        string? modelPath,
+        int paragraphIndex,
+        int segmentIndex,
+        int chunkIndex,
+        SpeechTextSplitter.SpeechChunk chunk,
+        CancellationToken ct)
+    {
+        var synthesis = client.SynthesizeAsync(
+            chunk.Text,
+            kokoroSpec?.EngineVoice,
+            kokoroSpec?.WorkerLang,
+            modelPath,
+            Speed,
+            ct);
+        ObserveTaskFault(synthesis);
+        var job = new NeuralChunkJob(paragraphIndex, segmentIndex, chunkIndex, chunk, synthesis);
+        prefetch.Jobs[(paragraphIndex, segmentIndex, chunkIndex)] = job;
+        return job;
+    }
+
+    private bool TryGetNextNeuralPlanItem(
+        NeuralPrefetchState prefetch,
+        out NeuralPlanItem item)
+    {
+        item = default;
+        while (!prefetch.Finished)
+        {
+            if (prefetch.PlanSegments == null)
+            {
+                if (prefetch.PlanParagraph >= prefetch.Paragraphs.Count)
+                {
+                    prefetch.Finished = true;
+                    return false;
+                }
+                prefetch.PlanSegments = BuildSpeechSegments(prefetch.Paragraphs, prefetch.PlanParagraph);
+                prefetch.PlanSegment = 0;
+                prefetch.PlanChunks = null;
+                prefetch.PlanChunk = 0;
+            }
+
+            if (prefetch.PlanSegment >= prefetch.PlanSegments.Count)
+            {
+                prefetch.PlanParagraph++;
+                prefetch.PlanSegments = null;
+                continue;
+            }
+
+            var segment = prefetch.PlanSegments[prefetch.PlanSegment];
+            var segmentKey = (prefetch.PlanParagraph, prefetch.PlanSegment);
+            if (segment.IsNote && StopAtNotes)
+            {
+                if (!prefetch.NoteDecisions.TryGetValue(segmentKey, out var readNote))
+                    return false; // aguarda a escolha do usuário antes de sintetizar a nota
+                if (!readNote)
+                {
+                    prefetch.PlanSegment++;
+                    prefetch.PlanChunks = null;
+                    prefetch.PlanChunk = 0;
+                    continue;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(segment.Text))
+            {
+                prefetch.PlanSegment++;
+                prefetch.PlanChunks = null;
+                prefetch.PlanChunk = 0;
+                continue;
+            }
+
+            if (prefetch.PlanChunks == null)
+            {
+                prefetch.PlanChunks = SpeechTextSplitter.Split(segment.Text);
+                prefetch.PlanChunk = 0;
+            }
+
+            if (prefetch.PlanChunk >= prefetch.PlanChunks.Count)
+            {
+                prefetch.PlanSegment++;
+                prefetch.PlanChunks = null;
+                prefetch.PlanChunk = 0;
+                continue;
+            }
+
+            var chunkIndex = prefetch.PlanChunk++;
+            item = new NeuralPlanItem(
+                prefetch.PlanParagraph,
+                prefetch.PlanSegment,
+                chunkIndex,
+                segment,
+                prefetch.PlanChunks[chunkIndex]);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void ObserveTaskFault(Task task)
+    {
+        _ = task.ContinueWith(
+            t => _ = t.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+    }
+
+    private static void DiscardNeuralJobs(NeuralPrefetchState prefetch)
+    {
+        foreach (var job in prefetch.Jobs.Values)
+        {
+            var task = job.Synthesis;
+            if (task.IsCompleted)
+            {
+                _ = task.Exception;
+                if (task.Status == TaskStatus.RanToCompletion)
+                    TryDeleteFile(task.Result.Path);
+            }
+            else
+            {
+                _ = task.ContinueWith(
+                    t =>
+                    {
+                        _ = t.Exception;
+                        if (t.Status == TaskStatus.RanToCompletion)
+                            TryDeleteFile(t.Result.Path);
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
+            }
+        }
+        prefetch.Jobs.Clear();
+    }
+
+    private async Task WaitWhilePausedAsync(CancellationToken ct)
+    {
+        while (IsPaused && !ct.IsCancellationRequested)
+            await Task.Delay(40, ct).ConfigureAwait(false);
+    }
+
+    private static void TryDeleteFile(string? path)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                File.Delete(path);
+        }
+        catch { }
+    }
+
+    // ------------------------------------------------------------------
+    // Fala SAPI (vozes do Windows)
+    // ------------------------------------------------------------------
+
     /// <summary>
     /// Um único handler para todas as falas. O SpeechSynthesizer conclui os
     /// pedidos na ordem em que foram enfileirados, então a fila mantém cada
@@ -394,7 +1053,7 @@ public class TtsService : IPlaybackEngine
             if (_pendingSpeech.Count > 0)
                 request = _pendingSpeech.Dequeue();
 
-            if (request?.Context != null && ReferenceEquals(_activeSpeech, request.Context))
+            if (request != null && ReferenceEquals(_activeSpeech, request))
                 _activeSpeech = null;
         }
 
@@ -417,7 +1076,7 @@ public class TtsService : IPlaybackEngine
         SpeechContext? context;
         lock (_lock)
         {
-            context = _activeSpeech;
+            context = _activeSpeech?.Context;
         }
 
         if (context == null || context.IsNote || context.SourceStart < 0)
@@ -445,6 +1104,7 @@ public class TtsService : IPlaybackEngine
     {
         var request = new PendingSpeech
         {
+            Text = text,
             Context = new SpeechContext
             {
                 ParagraphIndex = paragraphIndex,
@@ -476,7 +1136,7 @@ public class TtsService : IPlaybackEngine
             else
             {
                 _synthesizer.Rate = RateFromSpeed(Speed);
-                _activeSpeech = request.Context;
+                _activeSpeech = request;
                 _pendingSpeech.Enqueue(request);
 
                 try
@@ -485,7 +1145,7 @@ public class TtsService : IPlaybackEngine
                 }
                 catch
                 {
-                    if (ReferenceEquals(_activeSpeech, request.Context))
+                    if (ReferenceEquals(_activeSpeech, request))
                         _activeSpeech = null;
                     RemovePending(request);
                     throw;
@@ -513,7 +1173,7 @@ public class TtsService : IPlaybackEngine
         {
             lock (_lock)
             {
-                if (ReferenceEquals(_activeSpeech, request.Context))
+                if (ReferenceEquals(_activeSpeech, request))
                     _activeSpeech = null;
             }
         }
@@ -546,9 +1206,16 @@ public class TtsService : IPlaybackEngine
             return;
 
         IsPaused = true;
-        lock (_lock)
+        if (_engine == EngineKind.Sapi)
         {
-            try { _synthesizer?.Pause(); } catch { }
+            lock (_lock)
+            {
+                try { _synthesizer?.Pause(); } catch { }
+            }
+        }
+        else if (_engine is EngineKind.Kokoro or EngineKind.Piper)
+        {
+            NeuralClientFor(_engine)?.PausePlayback();
         }
     }
 
@@ -558,9 +1225,16 @@ public class TtsService : IPlaybackEngine
             return;
 
         IsPaused = false;
-        lock (_lock)
+        if (_engine == EngineKind.Sapi)
         {
-            try { _synthesizer?.Resume(); } catch { }
+            lock (_lock)
+            {
+                try { _synthesizer?.Resume(); } catch { }
+            }
+        }
+        else if (_engine is EngineKind.Kokoro or EngineKind.Piper)
+        {
+            NeuralClientFor(_engine)?.ResumePlayback();
         }
     }
 
@@ -582,7 +1256,7 @@ public class TtsService : IPlaybackEngine
     /// </summary>
     public bool SetVoice(VoiceInfo voiceInfo)
     {
-        if (_synthesizer == null || voiceInfo == null)
+        if (voiceInfo == null)
             return false;
 
         var voiceName = ResolveVoiceName(voiceInfo);
@@ -592,10 +1266,33 @@ public class TtsService : IPlaybackEngine
             return false;
         }
 
+        var targetEngine = EngineForVoice(voiceName);
+        if (targetEngine == EngineKind.None)
+        {
+            LastVoiceError = "A voz selecionada não está disponível: " + voiceName;
+            return false;
+        }
+
         CancelSpeech();
 
-        lock (_lock)
+        // Ao trocar de motor, libera o worker neural que não será mais usado
+        // (ele volta a carregar sob demanda se a voz for escolhida de novo).
+        if (targetEngine != EngineKind.Kokoro)
+            _kokoroClient?.CancelAll();
+        if (targetEngine != EngineKind.Piper)
+            _piperClient?.CancelAll();
+
+        var active = AvailableVoices.FirstOrDefault(v =>
+            string.Equals(v.Name, voiceName, StringComparison.OrdinalIgnoreCase));
+
+        if (targetEngine == EngineKind.Sapi)
         {
+            if (_synthesizer == null)
+            {
+                LastVoiceError = "O sintetizador SAPI do Windows não está disponível.";
+                return false;
+            }
+
             try
             {
                 _synthesizer.SelectVoice(voiceName);
@@ -605,15 +1302,13 @@ public class TtsService : IPlaybackEngine
                 LastVoiceError = ex.Message;
                 return false;
             }
-
-            var active = AvailableVoices.FirstOrDefault(v =>
-                string.Equals(v.Name, voiceName, StringComparison.OrdinalIgnoreCase));
-
-            CurrentVoiceName = voiceName;
-            CurrentVoice = VoiceLabel(active ?? voiceInfo);
-            LastVoiceError = string.Empty;
-            return true;
         }
+
+        _engine = targetEngine;
+        CurrentVoiceName = voiceName;
+        CurrentVoice = VoiceLabel(active ?? voiceInfo);
+        LastVoiceError = string.Empty;
+        return true;
     }
 
     private string? ResolveVoiceName(VoiceInfo voiceInfo)
@@ -629,11 +1324,7 @@ public class TtsService : IPlaybackEngine
 
     public bool SetVoiceByDescription(string description)
     {
-        var voice = AvailableVoices.FirstOrDefault(v =>
-            string.Equals(v.Name, description, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(v.Description, description, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(VoiceLabel(v), description, StringComparison.OrdinalIgnoreCase));
-
+        var voice = FindVoiceByReference(description);
         return voice != null && SetVoice(voice);
     }
 
@@ -661,36 +1352,50 @@ public class TtsService : IPlaybackEngine
         if (string.IsNullOrWhiteSpace(languageCode))
             return new List<VoiceInfo>();
 
-        var matchingVoices = AvailableVoices
-            .Where(v => string.Equals(v.Culture.TwoLetterISOLanguageName, languageCode,
-                StringComparison.OrdinalIgnoreCase))
+        var code = languageCode.Equals("jp", StringComparison.OrdinalIgnoreCase)
+            ? "ja"
+            : languageCode;
+
+        var matching = AvailableVoices
+            .Where(v =>
+                string.Equals(v.TwoLetterLanguage, code, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(v.Culture.TwoLetterISOLanguageName, code,
+                    StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        if (matchingVoices.Count == 0 && LanguageCodes.TryGetValue(languageCode, out var lcid))
+        if (matching.Count == 0 && LanguageCodes.TryGetValue(code, out var lcid))
         {
-            matchingVoices = AvailableVoices
+            matching = AvailableVoices
                 .Where(v => string.Equals(v.Culture.LCID.ToString("X"), lcid,
                     StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
 
-        // Sem voz no idioma do livro, devolve vazio para a interface avisar.
-        if (matchingVoices.Count == 0)
-            return matchingVoices;
+        if (matching.Count == 0)
+            return matching;
 
-        var female = matchingVoices.FirstOrDefault(v =>
+        var neural = matching
+            .Where(v => NeuralVoiceCatalog.IsNeuralVoice(v.Name))
+            .ToList();
+        var sapi = matching
+            .Where(v => !NeuralVoiceCatalog.IsNeuralVoice(v.Name))
+            .ToList();
+
+        var female = sapi.FirstOrDefault(v =>
             v.Gender == VoiceGender.Female ||
             (v.Description?.Contains("Maria", StringComparison.OrdinalIgnoreCase) ?? false) ||
             (v.Name?.Contains("Zira", StringComparison.OrdinalIgnoreCase) ?? false) ||
             (v.Description?.Contains("Let", StringComparison.OrdinalIgnoreCase) ?? false) ||
             (v.Name?.Contains("Let", StringComparison.OrdinalIgnoreCase) ?? false));
 
-        if (female == null)
-            return matchingVoices;
+        if (female != null)
+        {
+            sapi = new[] { female }
+                .Concat(sapi.Where(v => !ReferenceEquals(v, female)))
+                .ToList();
+        }
 
-        return new[] { female }
-            .Concat(matchingVoices.Where(v => !ReferenceEquals(v, female)))
-            .ToList();
+        return neural.Concat(sapi).ToList();
     }
 
     public string GetCurrentVoiceLanguageCode()
@@ -702,8 +1407,7 @@ public class TtsService : IPlaybackEngine
         if (voice == null)
             return "en";
 
-        var code = voice.Culture.TwoLetterISOLanguageName.ToLowerInvariant();
-        return code == "jp" ? "ja" : code;
+        return voice.TwoLetterLanguage;
     }
 
     public string GetCurrentVoiceLanguageName()
@@ -737,6 +1441,13 @@ public class TtsService : IPlaybackEngine
     {
         Stop();
 
+        try { _kokoroClient?.Dispose(); } catch { }
+        try { _piperClient?.Dispose(); } catch { }
+        _kokoroClient = null;
+        _piperClient = null;
+        try { _progressTimer?.Dispose(); } catch { }
+        _progressTimer = null;
+
         var task = _readingTask;
         if (task == null || task.IsCompleted)
         {
@@ -764,6 +1475,7 @@ public class TtsService : IPlaybackEngine
             try { _synthesizer?.Dispose(); } catch { }
             _synthesizer = null;
         }
+        _fallbackEngine = EngineKind.None;
 
         try { _cts?.Dispose(); } catch { }
         _cts = null;
@@ -771,10 +1483,87 @@ public class TtsService : IPlaybackEngine
 
     private void CancelSpeech()
     {
-        lock (_lock)
+        if (_engine == EngineKind.Sapi)
         {
-            try { _synthesizer?.Resume(); } catch { }
-            try { _synthesizer?.SpeakAsyncCancelAll(); } catch { }
+            lock (_lock)
+            {
+                try { _synthesizer?.Resume(); } catch { }
+                try { _synthesizer?.SpeakAsyncCancelAll(); } catch { }
+            }
+        }
+        else if (_engine is EngineKind.Kokoro or EngineKind.Piper)
+        {
+            NeuralClientFor(_engine)?.CancelAll();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Progresso das vozes neurais (estimado pela duração real do áudio)
+    // ------------------------------------------------------------------
+
+    private void OnProgressTick(object? state)
+    {
+        if (Interlocked.Exchange(ref _progressBusy, 1) == 1)
+            return;
+
+        try
+        {
+            PendingSpeech? request;
+            lock (_lock)
+                request = _activeSpeech;
+
+            if (request == null || !request.UseExactProgress ||
+                IsPaused || !IsPlaying || request.Context == null)
+            {
+                return;
+            }
+
+            var ctx = request.Context;
+            if (ctx.IsNote || ctx.SourceStart < 0 || ctx.Session != _sessionId)
+                return;
+
+            var text = request.Text ?? string.Empty;
+            if (text.Length == 0)
+                return;
+
+            var duration = request.ProgressDurationMs;
+            if (duration <= 0 || request.ProgressLength <= 0)
+                return;
+
+            request.SpokenMs += 100;
+            request.PlaybackElapsedMs = Math.Min(duration, request.PlaybackElapsedMs + 100);
+            var ratio = request.PlaybackElapsedMs / duration;
+            var position = request.ProgressStart + (int)(ratio * request.ProgressLength);
+            var chunkEnd = request.ProgressStart + request.ProgressLength - 1;
+            if (position > chunkEnd)
+                position = chunkEnd;
+            if (position >= text.Length)
+                position = text.Length - 1;
+            if (position < 0)
+                return;
+
+            // Destaca a palavra ao redor da posição estimada.
+            var start = position;
+            while (start > 0 && !char.IsWhiteSpace(text[start - 1]) &&
+                   !char.IsPunctuation(text[start - 1]))
+            {
+                start--;
+            }
+            var end = position + 1;
+            while (end < text.Length && !char.IsWhiteSpace(text[end]) &&
+                   !char.IsPunctuation(text[end]))
+            {
+                end++;
+            }
+
+            var count = Math.Max(1, end - start);
+            RaiseSpeechProgress(new SpeechProgressEventArgs(
+                ctx.ParagraphIndex, ctx.SourceStart + start, count, ctx.IsNote), ctx.Session);
+        }
+        catch { }
+        finally
+        {
+            Interlocked.Exchange(ref _progressBusy, 0);
         }
     }
 

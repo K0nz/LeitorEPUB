@@ -7,7 +7,8 @@
     "settings": "Einstellungen",
     "about": "Über",
     "delete_data": "Daten löschen",
-    "sleep_timer": "Stoppen nach"
+    "sleep_timer": "Stoppen nach",
+    "associate_epub": "EPUB per Doppelklick öffnen..."
   },
   "settings": {
     "voice": "Stimme",
@@ -58,7 +59,7 @@
     "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > EPUB öffnen zum Starten.",
     "save_before_exit": "Möchten Sie den Fortschritt vor dem Beenden speichern?",
     "book_closed": "Buch erfolgreich geschlossen.",
-    "about_text": "EPUB-Reader\n\nVersion 1.4.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
+    "about_text": "EPUB-Reader\n\nVersion 1.5.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
   },
   "title": "EPUB-Leser",
   "cancel": "Abbrechen",
@@ -130,5 +131,10 @@
     "reset": "Standard wiederherstellen",
     "apply": "Anwenden",
     "hint": "Die Änderungen gelten für alle Bücher."
-  }
+  },
+  "empty_tagline": "Ihre Bücher, laut vorgelesen.",
+  "association_title": "EPUB per Doppelklick öffnen",
+  "association_done": "Fertig. Leitor EPUB ist auf diesem Computer mit .epub-Dateien verknüpft.",
+  "association_needs_default": "Leitor EPUB wurde zur Liste der Apps hinzugefügt, die .epub-Dateien öffnen können. Falls Windows beim Doppelklick noch ein anderes Programm öffnet, wählen Sie Leitor EPUB unter Einstellungen > Standard-Apps als Standard-App.",
+  "association_error": ".epub-Dateien konnten nicht verknüpft werden."
 }

@@ -14,6 +14,7 @@ public partial class MainWindow
         // Menu Arquivo
         MenuFile.Header = _lang.T("menu_file");
         MenuOpen.Header = _lang.T("menu_open_epub");
+        MenuAssociateEpub.Header = _lang.T("menu_associate_epub");
         MenuCloseEpub.Header = _lang.T("menu_close_epub");
         MenuDelete.Header = _lang.T("menu_delete_data");
         MenuExit.Header = _lang.T("menu_exit");
@@ -56,6 +57,8 @@ public partial class MainWindow
         NextButton.Content = _lang.T("toolbar_next");
         TocButton.ToolTip = _lang.T("toolbar_chapters") + " (T / Esc)";
         AutomationProperties.SetName(TocButton, _lang.T("toolbar_chapters"));
+        EmptyTagline.Text = _lang.T("empty_tagline");
+        EmptyOpenButton.Content = _lang.T("menu_open_epub");
 
         // Play/Pause
         UpdatePlayButton();
@@ -78,10 +81,9 @@ public partial class MainWindow
         else
             StatusText.Text = _lang.T("messages_no_book_open");
 
-        // Título do livro na barra superior
-        if (!_epub.HasContent())
-            BookTitle.Text = _lang.T("messages_no_book_open");
-        else if (_epub.GetCurrentChapter() is { } currentChapter)
+        // Identidade do livro no cabeçalho
+        UpdateBookHeader();
+        if (_epub.HasContent() && _epub.GetCurrentChapter() is { } currentChapter)
             Title = _lang.T("title") + " - " + currentChapter.Title;
 
         // Atualizar checks dos idiomas

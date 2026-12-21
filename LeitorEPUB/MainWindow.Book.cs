@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using LeitorEPUB.Helpers;
 using LeitorEPUB.Services;
 using Microsoft.Win32;
@@ -25,6 +28,36 @@ public partial class MainWindow
             return;
 
         await OpenBookAsync(dialog.FileName);
+    }
+
+    /// <summary>
+    /// Associa .epub ao executável atual no perfil do usuário. Não exige
+    /// administrador e não substitui silenciosamente a escolha do Windows.
+    /// </summary>
+    private void AssociateEpub_Click(object sender, RoutedEventArgs e)
+    {
+        if (!FileAssociationHelper.Register(out var error))
+        {
+            MessageBox.Show(
+                _lang.T("association_error") + "\n\n" + error,
+                _lang.T("association_title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
+        var message = FileAssociationHelper.IsDefaultForEpub
+            ? _lang.T("association_done")
+            : _lang.T("association_needs_default");
+
+        MessageBox.Show(
+            message,
+            _lang.T("association_title"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+
+        if (!FileAssociationHelper.IsDefaultForEpub)
+            FileAssociationHelper.OpenDefaultAppsSettings();
     }
 
     /// <summary>
@@ -69,12 +102,9 @@ public partial class MainWindow
 
             HideNotice();
             _noteReturnIndex = -1;
-            BookTitle.Text = string.IsNullOrWhiteSpace(_epub.Title)
-                ? Path.GetFileName(path)
-                : _epub.Title;
-            BookTitle.ToolTip = string.IsNullOrWhiteSpace(_epub.Author) ? null : _epub.Author;
+            UpdateBookHeader();
 
-            var progress = _settings.LoadProgress(_epub.CurrentFile);
+            var progress = _settings.LoadProgress(_epub.CurrentFile, _epub.BookKey);
             var totalParagraphs = _epub.GetTotalParagraphs();
             var legacyTotal = progress?.TotalParagraphs ?? 0;
 
@@ -126,7 +156,7 @@ public partial class MainWindow
     {
         _bookmarks.Clear();
 
-        var loaded = _settings.LoadBookmarks(_epub.CurrentFile);
+        var loaded = _settings.LoadBookmarks(_epub.CurrentFile, _epub.BookKey);
         var total = _epub.GetTotalParagraphs();
         if (loaded.Count == 0 || total <= 0)
             return;
@@ -166,7 +196,7 @@ public partial class MainWindow
         }
 
         if (changed)
-            _settings.SaveBookmarks(_epub.CurrentFile, _bookmarks);
+            _settings.SaveBookmarks(_epub.CurrentFile, _bookmarks, _epub.BookKey);
     }
 
     /// <summary>
@@ -179,6 +209,24 @@ public partial class MainWindow
             return;
 
         await OpenBookAsync(path);
+    }
+
+    /// <summary>
+    /// Traz a janela existente para frente quando outra instância recebe um
+    /// arquivo do Windows.
+    /// </summary>
+    public void ActivateReaderWindow()
+    {
+        if (_closing)
+            return;
+
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+
+        Show();
+        Activate();
+        Topmost = true;
+        Topmost = false;
     }
 
     private void Window_DragOver(object sender, DragEventArgs e)
@@ -206,6 +254,147 @@ public partial class MainWindow
             return null;
 
         return FileDropHelper.GetFirstEpubPath(data.GetData(DataFormats.FileDrop) as string[]);
+    }
+
+    // ============================================================
+    // IDENTIDADE VISUAL DO LIVRO
+    // ============================================================
+
+    private static readonly Color[] CoverColors =
+    {
+        Color.FromRgb(166, 75, 42),
+        Color.FromRgb(63, 102, 86),
+        Color.FromRgb(75, 93, 122),
+        Color.FromRgb(122, 75, 99),
+        Color.FromRgb(122, 90, 46),
+        Color.FromRgb(76, 92, 58)
+    };
+
+    /// <summary>
+    /// Atualiza o cabeçalho com a identidade do livro: capa (ou monograma
+    /// gerado), título, autor e progresso. O mesmo método cobre o estado sem
+    /// livro, para a janela nunca mostrar dados da obra anterior.
+    /// </summary>
+    private void UpdateBookHeader()
+    {
+        var hasBook = _epub.HasContent();
+        EmptyState.Visibility = hasBook ? Visibility.Collapsed : Visibility.Visible;
+        BookHeader.Visibility = hasBook ? Visibility.Visible : Visibility.Collapsed;
+        PlaybackBar.Visibility = hasBook ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!hasBook)
+        {
+            BookTitle.Text = _lang.T("messages_no_book_open");
+            BookTitle.ToolTip = null;
+            BookAuthor.Text = string.Empty;
+            BookAuthor.Visibility = Visibility.Collapsed;
+            BookProgressPanel.Visibility = Visibility.Collapsed;
+            CoverFrame.Visibility = Visibility.Collapsed;
+            CoverImage.Source = null;
+            CoverInitials.Text = string.Empty;
+            Title = _lang.T("title");
+            return;
+        }
+
+        var displayTitle = string.IsNullOrWhiteSpace(_epub.Title)
+            ? Path.GetFileNameWithoutExtension(_epub.CurrentFile)
+            : _epub.Title;
+
+        BookTitle.Text = displayTitle;
+        BookTitle.ToolTip = displayTitle;
+        BookAuthor.Text = _epub.Author;
+        BookAuthor.Visibility = string.IsNullOrWhiteSpace(_epub.Author)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        CoverFrame.Visibility = Visibility.Visible;
+        CoverFrame.Background = GetCoverBrush(_epub.BookKey);
+        CoverInitials.Text = GetInitials(displayTitle);
+        CoverImage.Source = CreateCoverImage(_epub.CoverImage);
+        CoverInitials.Visibility = CoverImage.Source == null
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        UpdateBookProgress();
+    }
+
+    private void UpdateBookProgress()
+    {
+        if (!_epub.HasContent())
+        {
+            BookProgressPanel.Visibility = Visibility.Collapsed;
+            BookProgressBar.Value = 0;
+            BookProgressText.Text = string.Empty;
+            return;
+        }
+
+        var percentage = Math.Clamp(_epub.GetProgressPercentage(), 0, 100);
+        BookProgressPanel.Visibility = Visibility.Visible;
+        BookProgressBar.Value = percentage;
+        BookProgressText.Text = percentage.ToString("F0") + "%";
+    }
+
+    private static Brush GetCoverBrush(string? bookKey)
+    {
+        var hash = 2166136261u;
+        foreach (var ch in bookKey ?? string.Empty)
+        {
+            hash ^= ch;
+            hash *= 16777619u;
+        }
+
+        var color = CoverColors[hash % (uint)CoverColors.Length];
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static string GetInitials(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return "?";
+
+        var words = Regex.Matches(title, @"[\p{L}\p{N}]+")
+            .Select(match => match.Value)
+            .Where(word => word.Length > 0)
+            .Take(2)
+            .ToList();
+
+        if (words.Count == 0)
+            return "?";
+
+        if (words.Count == 1)
+        {
+            var word = words[0];
+            return word.Length == 1
+                ? word.ToUpperInvariant()
+                : word[..2].ToUpperInvariant();
+        }
+
+        return (char.ToUpperInvariant(words[0][0]).ToString() +
+                char.ToUpperInvariant(words[1][0])).ToString();
+    }
+
+    private static ImageSource? CreateCoverImage(byte[]? bytes)
+    {
+        if (bytes == null || bytes.Length == 0)
+            return null;
+
+        try
+        {
+            using var stream = new MemoryStream(bytes);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = 120;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private void RestoreWindowPlacement()
@@ -370,7 +559,8 @@ public partial class MainWindow
                 _epub.CurrentFile,
                 _epub.GlobalIndex,
                 _epub.GetTotalParagraphs(),
-                _tts.Speed))
+                _tts.Speed,
+                _epub.BookKey))
         {
             _autosave.MarkSaved(_epub.CurrentFile, _epub.GlobalIndex, now);
         }
@@ -391,9 +581,7 @@ public partial class MainWindow
         _epub.CloseBook();
         HideNotice();
 
-        BookTitle.Text = _lang.T("messages_no_book_open");
-        BookTitle.ToolTip = null;
-        Title = "LeitorEPUB";
+        UpdateBookHeader();
         TextArea.Document = new FlowDocument();
 
         _renderedChapter = null;
@@ -419,8 +607,15 @@ public partial class MainWindow
         if (!_tts.IsAvailable)
             return;
 
+        // Ao instalar vozes neurais pela primeira vez, preferências antigas que
+        // apontavam para vozes SAPI deixam de prender o leitor a elas; escolhas
+        // posteriores são respeitadas.
+        var migrated = false;
+        if (_tts.HasNeuralVoices && !IsNeuralVoiceMigrationDone())
+            migrated = MigrateLegacyVoicesToNeural();
+
         // A voz escolhida para este livro vence qualquer preferência geral.
-        var bookVoice = _settings.LoadBookVoice(_epub.CurrentFile);
+        var bookVoice = _settings.LoadBookVoice(_epub.CurrentFile, _epub.BookKey);
         if (!string.IsNullOrWhiteSpace(bookVoice))
         {
             if (_tts.SetVoiceByDescription(bookVoice))
@@ -428,15 +623,26 @@ public partial class MainWindow
 
             // A voz pode ter sido removida do Windows. Descarta apenas esta
             // escolha e deixa a abertura do livro seguir normalmente.
-            _settings.SaveBookVoice(_epub.CurrentFile, null);
+            _settings.SaveBookVoice(_epub.CurrentFile, null, _epub.BookKey);
             AppLog.Write("A voz salva deste livro não está mais disponível: " + bookVoice);
+        }
+
+        if (migrated)
+        {
+            var neuralLanguage = string.IsNullOrWhiteSpace(_epub.Language)
+                ? _tts.CurrentLanguage
+                : _epub.Language;
+            if (_tts.SelectVoiceForLanguage(neuralLanguage) != null)
+                return;
         }
 
         if (string.IsNullOrWhiteSpace(_epub.Language))
             return;
 
         // Sem escolha para o livro, vale a voz padrão do aplicativo.
-        var savedVoice = _settings.Preferences["voice"]?.ToString();
+        var savedVoice = _settings.Preferences.TryGetValue("voice", out var savedVoiceValue)
+            ? savedVoiceValue?.ToString()
+            : null;
         if (!string.IsNullOrWhiteSpace(savedVoice) && _tts.SetVoiceByDescription(savedVoice))
             return;
 
@@ -452,6 +658,41 @@ public partial class MainWindow
                 string.Format(_lang.T("dialogs_no_compatible_voice"), _epub.Language),
                 _lang.T("error"));
         }
+    }
+
+    private bool IsNeuralVoiceMigrationDone()
+    {
+        return _settings.Preferences.TryGetValue("neural_voice_migrated", out var value) &&
+               value is bool done && done;
+    }
+
+    private bool MigrateLegacyVoicesToNeural()
+    {
+        _settings.Preferences["neural_voice_migrated"] = true;
+        var cleared = false;
+
+        var legacyBookVoice = _settings.LoadBookVoice(_epub.CurrentFile, _epub.BookKey);
+        if (!string.IsNullOrWhiteSpace(legacyBookVoice) && !_tts.IsNeuralVoiceReference(legacyBookVoice))
+        {
+            if (_settings.SaveBookVoice(_epub.CurrentFile, null, _epub.BookKey))
+                cleared = true;
+            else
+                AppLog.Write("Não foi possível limpar a voz antiga deste livro.");
+        }
+
+        var legacyGlobal = _settings.Preferences.TryGetValue("voice", out var voiceValue)
+            ? voiceValue?.ToString()
+            : null;
+        if (!string.IsNullOrWhiteSpace(legacyGlobal) && !_tts.IsNeuralVoiceReference(legacyGlobal))
+        {
+            _settings.Preferences["voice"] = null;
+            cleared = true;
+        }
+
+        if (!_settings.SavePreferences())
+            AppLog.Write("Não foi possível salvar a migração para voz neural.");
+
+        return cleared;
     }
 
 }

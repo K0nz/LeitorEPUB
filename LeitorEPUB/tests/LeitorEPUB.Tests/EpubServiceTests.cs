@@ -352,6 +352,23 @@ public class EpubServiceTests : IDisposable
     }
 
     [Fact]
+    public void LoadBook_BookKeyIsStableWhenFileIsRenamed()
+    {
+        var original = TestEpubFactory.CreateEpub(_directory);
+        var renamed = Path.Combine(_directory, "nome-novo.epub");
+        File.Copy(original, renamed);
+
+        Assert.True(_service.LoadBook(original), _service.LastError);
+        var originalKey = _service.BookKey;
+        Assert.NotEmpty(originalKey);
+
+        var other = new EpubService();
+        Assert.True(other.LoadBook(renamed), other.LastError);
+
+        Assert.Equal(originalKey, other.BookKey);
+    }
+
+    [Fact]
     public void LoadBook_InvalidFileReturnsFalseAndKeepsLastError()
     {
         var path = Path.Combine(_directory, "invalido.epub");

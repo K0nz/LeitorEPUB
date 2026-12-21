@@ -7,7 +7,8 @@
     "settings": "Impostazioni",
     "about": "Informazioni",
     "delete_data": "Elimina dati",
-    "sleep_timer": "Interrompi dopo"
+    "sleep_timer": "Interrompi dopo",
+    "associate_epub": "Apri EPUB con doppio clic..."
   },
   "settings": {
     "voice": "Voce",
@@ -58,7 +59,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri EPUB per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.4.0\n\nUn lettore EPUB gratuito e open source con sintesi vocale utilizzando le voci installate su Windows.\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.5.0\n\nUn lettore EPUB gratuito e open source con sintesi vocale utilizzando le voci installate su Windows.\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",
@@ -89,8 +90,8 @@
   "bookmarks_remove": "Rimuovi",
   "bookmarks_position": "{0} di {1}",
   "bookmarks_untitled_chapter": "Capitolo senza titolo",
-  "dialogs_voice_select_failed": "Windows non ha consentito di attivare la voce «{0}». La voce precedente è stata mantenuta; scegline un\u0027altra.",
-  "dialogs_voice_restore_failed": "La voce salvata «{0}» non è disponibile in Windows. Il lettore userà un\u0027altra voce.",
+  "dialogs_voice_select_failed": "Windows non ha consentito di attivare la voce «{0}». La voce precedente è stata mantenuta; scegline un'altra.",
+  "dialogs_voice_restore_failed": "La voce salvata «{0}» non è disponibile in Windows. Il lettore userà un'altra voce.",
   "open_filter": "EPUB|*.epub|Tutti i file|*.*",
   "open_error": "Impossibile aprire questo EPUB.",
   "tts_unavailable": "Impossibile avviare la lettura vocale.",
@@ -130,5 +131,10 @@
     "reset": "Ripristina impostazioni",
     "apply": "Applica",
     "hint": "Le modifiche valgono per tutti i libri."
-  }
+  },
+  "empty_tagline": "I tuoi libri, ad alta voce.",
+  "association_title": "Apri EPUB con doppio clic",
+  "association_done": "Fatto. Leitor EPUB è associato ai file .epub su questo computer.",
+  "association_needs_default": "Leitor EPUB è stato aggiunto all'elenco delle app che possono aprire file .epub. Se Windows apre ancora un altro programma con il doppio clic, scegli Leitor EPUB come app predefinita in Impostazioni > App predefinite.",
+  "association_error": "Impossibile associare i file .epub."
 }

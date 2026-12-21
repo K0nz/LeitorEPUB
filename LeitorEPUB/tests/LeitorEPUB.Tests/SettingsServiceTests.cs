@@ -122,6 +122,56 @@ public class SettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void LegacyPathDataIsReadableAndMigratedToBookKey()
+    {
+        var service = new SettingsService(_directory);
+
+        // Grava no formato antigo, como a versão 1.4 fazia.
+        Assert.True(service.SaveProgress(_bookPath, 17, 100, 1.25));
+        Assert.True(service.SaveBookVoice(_bookPath, "Microsoft Maria"));
+        Assert.True(service.SaveBookmarks(
+            _bookPath,
+            new[] { new Bookmark { GlobalIndex = 17, ChapterTitle = "Antes" } }));
+
+        const string bookKey = "uid-abcdef0123456789";
+
+        Assert.Equal(17, service.LoadProgress(_bookPath, bookKey)!.GlobalIndex);
+        Assert.Equal("Microsoft Maria", service.LoadBookVoice(_bookPath, bookKey));
+        Assert.Single(service.LoadBookmarks(_bookPath, bookKey));
+
+        // A próxima gravação passa os dados para a chave estável.
+        Assert.True(service.SaveProgress(_bookPath, 18, 100, 1.25, bookKey));
+        Assert.True(service.SaveBookVoice(_bookPath, "Microsoft Maria", bookKey));
+        Assert.True(service.SaveBookmarks(
+            _bookPath,
+            new[] { new Bookmark { GlobalIndex = 18, ChapterTitle = "Depois" } },
+            bookKey));
+
+        var reloaded = new SettingsService(_directory);
+        Assert.Equal(18, reloaded.LoadProgress(_bookPath, bookKey)!.GlobalIndex);
+        Assert.Equal(18, reloaded.LoadBookmarks(_bookPath, bookKey).Single().GlobalIndex);
+        Assert.Equal("Microsoft Maria", reloaded.LoadBookVoice(_bookPath, bookKey));
+    }
+
+    [Fact]
+    public void BookKeyKeepsDataForRenamedFile()
+    {
+        var renamed = Path.Combine(_directory, "livro-renomeado.epub");
+        File.Copy(_bookPath, renamed);
+
+        var service = new SettingsService(_directory);
+        const string bookKey = "uid-1234567890abcdef";
+        Assert.True(service.SaveProgress(_bookPath, 33, 100, 1.0, bookKey));
+        Assert.True(service.SaveBookmarks(
+            _bookPath,
+            new[] { new Bookmark { GlobalIndex = 33 } },
+            bookKey));
+
+        Assert.Equal(33, service.LoadProgress(renamed, bookKey)!.GlobalIndex);
+        Assert.Equal(33, service.LoadBookmarks(renamed, bookKey).Single().GlobalIndex);
+    }
+
+    [Fact]
     public void CorruptPreferencesFallBackToDefaults()
     {
         File.WriteAllText(Path.Combine(_directory, "preferences.json"), "{ isso não é json");

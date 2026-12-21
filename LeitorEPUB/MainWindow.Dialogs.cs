@@ -67,7 +67,7 @@ public partial class MainWindow
         });
         _bookmarks.Sort((a, b) => a.GlobalIndex.CompareTo(b.GlobalIndex));
 
-        if (_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks))
+        if (_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks, _epub.BookKey))
             ShowNotice(_lang.T("bookmarks_added"));
         else
             MessageBox.Show(_lang.T("error"), _lang.T("error"),
@@ -101,7 +101,7 @@ public partial class MainWindow
         {
             _bookmarks.Clear();
             _bookmarks.AddRange(dialog.Bookmarks);
-            if (!_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks))
+            if (!_settings.SaveBookmarks(_epub.CurrentFile, _bookmarks, _epub.BookKey))
             {
                 MessageBox.Show(_lang.T("error"), _lang.T("error"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
@@ -204,7 +204,7 @@ public partial class MainWindow
                 // Com um livro aberto, a escolha também fica guardada nele.
                 // Assim cada livro volta com a sua voz, sem mudar os outros.
                 if (_epub.HasContent() && !string.IsNullOrWhiteSpace(_epub.CurrentFile) &&
-                    !_settings.SaveBookVoice(_epub.CurrentFile, voiceId))
+                    !_settings.SaveBookVoice(_epub.CurrentFile, voiceId, _epub.BookKey))
                 {
                     Helpers.AppLog.Write("Não foi possível salvar a voz deste livro.");
                 }

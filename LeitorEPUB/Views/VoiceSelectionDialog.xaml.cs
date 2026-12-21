@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Speech.Synthesis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -80,13 +79,23 @@ public partial class VoiceSelectionDialog : Window
         Loaded += (s, e) => FilterTextBox.Focus();
     }
 
+    private static int EngineRank(VoiceInfo voice)
+    {
+        if (voice.Name.StartsWith(NeuralVoiceCatalog.KokoroPrefix, StringComparison.OrdinalIgnoreCase))
+            return 0;
+        if (voice.Name.StartsWith(NeuralVoiceCatalog.PiperPrefix, StringComparison.OrdinalIgnoreCase))
+            return 1;
+        return 2;
+    }
+
     private void RefreshList(List<VoiceInfo> voices)
     {
         var selected = (VoiceListBox.SelectedItem as VoiceOption)?.Voice;
 
         var options = voices
             .Select(v => new VoiceOption(v))
-            .OrderBy(o => o.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(o => EngineRank(o.Voice))
+            .ThenBy(o => o.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
         VoiceListBox.ItemsSource = null;

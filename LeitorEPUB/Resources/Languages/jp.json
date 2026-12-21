@@ -7,7 +7,8 @@
     "settings": "設定",
     "about": "について",
     "delete_data": "データを削除",
-    "sleep_timer": "停止する時間"
+    "sleep_timer": "停止する時間",
+    "associate_epub": "ダブルクリックで EPUB を開く..."
   },
   "settings": {
     "voice": "音声",
@@ -58,7 +59,7 @@
     "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.4.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.5.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
@@ -130,5 +131,10 @@
     "reset": "既定に戻す",
     "apply": "適用",
     "hint": "変更はすべての本に適用されます。"
-  }
+  },
+  "empty_tagline": "あなたの本を、声に出して。",
+  "association_title": "ダブルクリックで EPUB を開く",
+  "association_done": "完了しました。このコンピューターで Leitor EPUB が .epub ファイルに関連付けられました。",
+  "association_needs_default": "Leitor EPUB を .epub ファイルを開けるアプリの一覧に追加しました。ダブルクリックしても Windows が別のプログラムを開く場合は、設定 > 既定のアプリ で Leitor EPUB を既定のアプリに選んでください。",
+  "association_error": ".epub ファイルを関連付けできませんでした。"
 }

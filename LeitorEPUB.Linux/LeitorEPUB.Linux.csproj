@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LeitorEPUB</AssemblyName>
+    <RootNamespace>LeitorEPUB</RootNamespace>
+    <Version>1.5.0</Version>
+    <AssemblyVersion>1.5.0.0</AssemblyVersion>
+    <FileVersion>1.5.0.0</FileVersion>
+    <Authors>K0nz</Authors>
+    <Product>LeitorEPUB</Product>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+    <PackageReference Include="VersOne.Epub" Version="3.3.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\LeitorEPUB\Models\*.cs" Link="Shared\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\LeitorEPUB\Services\BookSession.cs" Link="Shared\Services\BookSession.cs" />
+    <Compile Include="..\LeitorEPUB\Services\EpubService.cs" Link="Shared\Services\EpubService.cs" />
+    <Compile Include="..\LeitorEPUB\Services\PlaybackCoordinator.cs" Link="Shared\Services\PlaybackCoordinator.cs" />
+    <Compile Include="..\LeitorEPUB\Services\SearchService.cs" Link="Shared\Services\SearchService.cs" />
+    <Compile Include="..\LeitorEPUB\Services\SettingsService.cs" Link="Shared\Services\SettingsService.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\AppLog.cs" Link="Shared\Helpers\AppLog.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\AutosaveThrottle.cs" Link="Shared\Helpers\AutosaveThrottle.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\BookIdentityHelper.cs" Link="Shared\Helpers\BookIdentityHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\FileDropHelper.cs" Link="Shared\Helpers\FileDropHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\FileHelper.cs" Link="Shared\Helpers\FileHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\LanguageHelper.cs" Link="Shared\Helpers\LanguageHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\PreferenceHelper.cs" Link="Shared\Helpers\PreferenceHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\SpeechGuideHelper.cs" Link="Shared\Helpers\SpeechGuideHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\TextDirectionHelper.cs" Link="Shared\Helpers\TextDirectionHelper.cs" />
+    <Compile Include="..\LeitorEPUB\Helpers\TypographyHelper.cs" Link="Shared\Helpers\TypographyHelper.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\LeitorEPUB\Resources\Brand\leitor.ico" Link="Assets\leitor.ico" />
+    <AvaloniaResource Include="..\LeitorEPUB\Resources\Brand\leitor-mark.png" Link="Assets\leitor-mark.png" />
+    <AvaloniaResource Include="..\LeitorEPUB\Resources\Brand\leitor-mark-256.png" Link="Assets\leitor-mark-256.png" />
+    <!-- Cópia solta para o instalar.sh usar como ícone do menu/atalho. -->
+    <Content Include="..\LeitorEPUB\Resources\Brand\leitor-mark-256.png" Link="leitor-mark-256.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <!-- Workers Python opcionais das vozes neurais (Piper e Kokoro). -->
+    <Content Include="Resources\Neural\*.py" Link="Resources\Neural\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Use a tradução compartilhada somente quando não houver versão Linux. -->
+    <LinuxLanguage Include="Resources\Languages\*.json" />
+    <Content Include="..\LeitorEPUB\Resources\Languages\*.json"
+             Exclude="@(LinuxLanguage->'..\LeitorEPUB\Resources\Languages\%(Filename)%(Extension)')"
+             Link="Resources\Languages\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <!-- Textos específicos do Linux substituem os da versão Windows no build/publicação. -->
+    <Content Include="@(LinuxLanguage)" Link="Resources\Languages\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+</Project>
