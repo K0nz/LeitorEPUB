@@ -1,10 +1,10 @@
 # Leitor EPUB
 
-A free and open source EPUB, HTML and Markdown reader for Windows with text-to-speech using the voices installed in Windows.
+A free and open source EPUB, MOBI, AZW3 (DRM-free), HTML and Markdown reader for Windows with text-to-speech using the voices installed in Windows.
 
 ## Features
 
-- Opens EPUB 2 and EPUB 3 books, HTML files (`.html`, `.htm`, `.xhtml`, `.xht`) and Markdown files (`.md`, `.markdown`), extracting chapters, paragraphs and the table of contents.
+- Opens EPUB 2 and EPUB 3 books, DRM-free MOBI (MOBI 6/PalmDOC) and AZW3 (KF8) books, HTML files (`.html`, `.htm`, `.xhtml`, `.xht`) and Markdown files (`.md`, `.markdown`), extracting chapters, paragraphs, notes and the table of contents. DRM-protected MOBI/AZW3 files are rejected with a specific message.
 - Reads the book aloud with Windows SAPI voices, with play/pause and speed control.
 - Optional neural voices **Kokoro** and **Piper** (more natural, including female and male Kokoro voices in Brazilian Portuguese), listed first in **Settings > Voice** with automatic fallback to Windows SAPI voices.
 - Guided reading highlights the spoken phrase and keeps it in view; click any paragraph to start reading from that point.
@@ -20,7 +20,7 @@ A free and open source EPUB, HTML and Markdown reader for Windows with text-to-s
 - Right-to-left layout for Arabic: the interface mirrors and Arabic book text is aligned RTL. With an RTL voice, the horizontal arrows follow the reading direction.
 - Light, dark and system themes.
 - Resizable, closable chapter index; window size and position are remembered.
-- Opens `.epub`, `.html`, `.htm`, `.xhtml`, `.xht`, `.md` and `.markdown` files by drag-and-drop, Windows "Open with", or a double-click after registering the file association in **File > Open EPUB with a double-click...**.
+- Opens `.epub`, `.mobi`, `.azw3`, `.azw`, `.prc`, `.html`, `.htm`, `.xhtml`, `.xht`, `.md` and `.markdown` files by drag-and-drop, Windows "Open with", or a double-click after registering the file association in **File > Open EPUB with a double-click...**.
 - Runs as a single instance: opening another book while the reader is open loads it in the existing window.
 - Keyboard shortcuts with an F1 help window, visible focus states and accessible button names.
 - Voice selection with clear feedback when Windows refuses a voice; the previous voice is kept instead of silently switching.
@@ -32,7 +32,7 @@ A free and open source EPUB, HTML and Markdown reader for Windows with text-to-s
 
 Download the latest self-contained build from the [Releases page](https://github.com/K0nz/LeitorEPUB/releases).
 
-The Linux version (Avalonia, x64) shares the EPUB, HTML and Markdown reader core and is documented in [LeitorEPUB.Linux/README.md](LeitorEPUB.Linux/README.md).
+The Linux version (Avalonia, x64) shares the EPUB, MOBI/AZW3, HTML and Markdown reader core and is documented in [LeitorEPUB.Linux/README.md](LeitorEPUB.Linux/README.md).
 
 Requirements:
 
@@ -64,7 +64,7 @@ The release zip is self-contained: you do **not** need to install the .NET runti
 
 ## How to use
 
-1. Open **File > Open book** and select an EPUB, HTML or Markdown file, drag a supported file onto the window, or use **File > Open EPUB with a double-click...** once to register the EPUB file association.
+1. Open **File > Open book** and select an EPUB, MOBI, AZW3, HTML or Markdown file, drag a supported file onto the window, or use **File > Open EPUB with a double-click...** once to register the EPUB file association.
 2. Press **Play** to start reading aloud.
 3. Click any paragraph on screen to start reading from that point. The app highlights the spoken phrase and scrolls to keep it visible.
 4. Use **Previous** and **Next** to move one paragraph at a time.
@@ -153,8 +153,10 @@ LeitorEPUB/
     BookInfo.cs
     TypographySettings.cs
   Services/
+    BookOpenException.cs
     BookSession.cs
     EpubService.cs
+    MobiBookLoader.cs
     NeuralTtsClient.cs
     NeuralVoices.cs
     PlaybackCoordinator.cs
@@ -199,7 +201,7 @@ LeitorEPUB/
 ## Design notes and limitations
 
 - The reader is text-focused: images, cover art, audio, video and fixed-layout pages are not rendered.
-- DRM-protected EPUBs are not supported.
+- DRM-protected EPUBs, MOBI and AZW3 files are not supported. MOBI/AZW3 files with DRM show a dedicated message instead of a generic open error; KFX and Topaz files are also rejected as unsupported formats.
 - Speech quality and available languages depend on the voices installed in Windows and on the optional neural voices. If Windows rejects a voice, the app shows an error and keeps the previous voice.
 - Kokoro 0.6.1 does not synthesize Chinese through its espeak backend; for `zh` (and for `de`, `ko` and `ru`) the available neural voices are Piper's. The first synthesis of each engine loads its model (a few seconds, especially Kokoro) and the perceived speed varies with the CPU.
 - The neural voices were validated with automated tests and real synthesis/playback on Windows; the quality of each voice was not evaluated by human listening.
@@ -214,6 +216,7 @@ LeitorEPUB/
 - WPF (Windows Presentation Foundation)
 - VersOne.Epub for EPUB parsing
 - HtmlAgilityPack for HTML cleanup
+- MOBI/AZW3 container and compression parsing adapted in part from [Filee](https://github.com/KnifeLemon/Filee) (MIT); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 - System.Speech (SAPI) for text-to-speech
 - NAudio for neural voice playback with pause and resume
 - Optional Kokoro (`kokoro-onnx`) and Piper (`piper-tts`) Python workers
@@ -221,7 +224,7 @@ LeitorEPUB/
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Author
 

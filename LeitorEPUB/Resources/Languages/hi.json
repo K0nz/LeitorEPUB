@@ -59,7 +59,7 @@
     "no_book_open": "कोई पुस्तक नहीं खुली है। शुरू करने के लिए फ़ाइल > पुस्तक खोलें का उपयोग करें।",
     "save_before_exit": "बाहर निकलने से पहले प्रगति सहेजें?",
     "book_closed": "पुस्तक सफलतापूर्वक बंद की गई।",
-    "about_text": "EPUB रीडर\n\nसंस्करण 1.6.0\n\nWindows में स्थापित आवाज़ों का उपयोग करके टेक्स्ट-टू-स्पीच वाला एक मुफ्त और खुला स्रोत EPUB रीडर।\n\nMIT लाइसेंस"
+    "about_text": "EPUB रीडर\n\nसंस्करण 1.7.0\n\nWindows ??? ??????? ??????? ?? ????? ???? ???????-??-????? ???? EPUB, MOBI, AZW3 (DRM-?????), HTML ?? Markdown ?? ?? ????? ?? ???? ????? ?????\n\nMIT लाइसेंस"
   },
   "title": "EPUB रीडर",
   "cancel": "रद्द करें",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "बिना शीर्षक वाला अध्याय",
   "dialogs_voice_select_failed": "Windows ने आवाज़ “{0}” सक्रिय नहीं होने दी। पिछली आवाज़ रखी गई है; दूसरी आवाज़ चुनें।",
   "dialogs_voice_restore_failed": "सहेजी गई आवाज़ “{0}” Windows पर उपलब्ध नहीं है। रीडर दूसरी आवाज़ का उपयोग करेगा।",
-  "open_filter": "EPUB, HTML और Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|सभी फ़ाइलें|*.*",
+  "open_filter": "EPUB, MOBI, AZW3, HTML ?? Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|सभी फ़ाइलें|*.*",
   "open_error": "यह पुस्तक खोली नहीं जा सकी।",
+  "open_drm_error": "?? MOBI/AZW3 ?????? DRM ?? ???????? ?? ?? ??? ???? ???? ?? ?????",
   "tts_unavailable": "वाचन शुरू नहीं हो सका।",
   "close": "बंद करें",
   "menu_shortcuts": "कीबोर्ड शॉर्टकट",

@@ -59,7 +59,7 @@
     "no_book_open": "Ningún libro abierto. Use Archivo > Abrir libro para comenzar.",
     "save_before_exit": "¿Desea guardar el progreso antes de salir?",
     "book_closed": "Libro cerrado exitosamente.",
-    "about_text": "Lector EPUB\n\nVersión 1.6.0\n\nUn lector EPUB gratuito y de código abierto con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
+    "about_text": "Lector EPUB\n\nVersión 1.7.0\n\nUn lector gratuito y de c?digo abierto de EPUB, MOBI, AZW3 (sin DRM), HTML y Markdown con texto a voz usando voces instaladas en Windows.\n\nLicencia MIT"
   },
   "title": "Lector EPUB",
   "cancel": "Cancelar",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "Capítulo sin título",
   "dialogs_voice_select_failed": "Windows no permitió activar la voz «{0}». Se mantuvo la voz anterior; elige otra voz.",
   "dialogs_voice_restore_failed": "La voz guardada «{0}» no está disponible en Windows. El lector usará otra voz.",
-  "open_filter": "EPUB, HTML y Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Todos los archivos|*.*",
+  "open_filter": "EPUB, MOBI, AZW3, HTML y Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Todos los archivos|*.*",
   "open_error": "No se pudo abrir este libro.",
+  "open_drm_error": "Este libro MOBI/AZW3 est? protegido por DRM y no se puede abrir.",
   "tts_unavailable": "No se pudo iniciar la lectura por voz.",
   "close": "Cerrar",
   "menu_shortcuts": "Atajos de teclado",

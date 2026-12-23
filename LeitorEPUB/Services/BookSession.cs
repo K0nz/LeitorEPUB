@@ -11,10 +11,17 @@ public sealed class BookSession
 {
     public EpubService Current { get; private set; } = new();
 
+    /// <summary>
+    /// Chave traduzível do último erro de abertura, quando houver (por
+    /// exemplo, "open_drm_error"). Fica vazia para erros genéricos.
+    /// </summary>
+    public string LastErrorKey { get; private set; } = string.Empty;
+
     public bool TryOpen(string path, out string? error)
     {
-        var (candidate, loadError) = LoadCandidate(path);
+        var (candidate, loadError, errorKey) = LoadCandidate(path);
         error = loadError;
+        LastErrorKey = errorKey;
 
         if (candidate == null)
             return false;
@@ -29,7 +36,8 @@ public sealed class BookSession
     /// </summary>
     public async Task<(bool Success, string? Error)> TryOpenAsync(string path)
     {
-        var (candidate, error) = await Task.Run(() => LoadCandidate(path));
+        var (candidate, error, errorKey) = await Task.Run(() => LoadCandidate(path));
+        LastErrorKey = errorKey;
 
         if (candidate == null)
             return (false, error);
@@ -38,19 +46,19 @@ public sealed class BookSession
         return (true, null);
     }
 
-    private static (EpubService? Candidate, string? Error) LoadCandidate(string path)
+    private static (EpubService? Candidate, string? Error, string ErrorKey) LoadCandidate(string path)
     {
         try
         {
             var candidate = new EpubService();
             if (!candidate.LoadBook(path))
-                return (null, candidate.LastError);
+                return (null, candidate.LastError, candidate.LastErrorKey);
 
-            return (candidate, null);
+            return (candidate, null, string.Empty);
         }
         catch (Exception ex)
         {
-            return (null, ex.Message);
+            return (null, ex.Message, string.Empty);
         }
     }
 }

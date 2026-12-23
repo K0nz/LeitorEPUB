@@ -59,7 +59,7 @@
     "no_book_open": "本が開かれていません。ファイル > 本を開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.6.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.7.0\n\nWindows???????????????????????????????EPUB?MOBI?AZW3?DRM????HTML?Markdown?????????????????\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "無題の章",
   "dialogs_voice_select_failed": "Windows が音声「{0}」の有効化を拒否しました。前の音声を維持しています。別の音声を選択してください。",
   "dialogs_voice_restore_failed": "保存された音声「{0}」は Windows で利用できません。別の音声を使用します。",
-  "open_filter": "EPUB、HTML、Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|すべてのファイル|*.*",
+  "open_filter": "EPUB?MOBI?AZW3?HTML?Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|すべてのファイル|*.*",
   "open_error": "この本を開けませんでした。",
+  "open_drm_error": "?? MOBI/AZW3 ??? DRM ??????????????????????",
   "tts_unavailable": "音声読み上げを開始できませんでした。",
   "close": "閉じる",
   "menu_shortcuts": "キーボードショートカット",

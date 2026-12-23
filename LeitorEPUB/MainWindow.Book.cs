@@ -96,7 +96,7 @@ public partial class MainWindow
             if (!result.Success)
             {
                 RestoreReadingAfterFailedOpen(wasPlaying, wasPaused);
-                ShowOpenError(result.Error);
+                ShowOpenError(result.Error, _book.LastErrorKey);
                 return false;
             }
 
@@ -476,13 +476,15 @@ public partial class MainWindow
         }
     }
 
-    private void ShowOpenError(string? error)
+    private void ShowOpenError(string? error, string? errorKey = null)
     {
-        // O detalhe técnico fica no log; a janela mostra só o texto traduzido.
+        // O detalhe técnico fica no log; a janela mostra o texto traduzido
+        // específico quando existe (por exemplo, DRM) ou o genérico.
         if (!string.IsNullOrWhiteSpace(error))
-            AppLog.Write("Falha ao abrir EPUB: " + error);
+            AppLog.Write("Falha ao abrir livro: " + error);
 
-        MessageBox.Show(_lang.T("open_error"), _lang.T("error"));
+        var key = string.IsNullOrWhiteSpace(errorKey) ? "open_error" : errorKey;
+        MessageBox.Show(_lang.T(key), _lang.T("error"));
     }
 
     /// <summary>

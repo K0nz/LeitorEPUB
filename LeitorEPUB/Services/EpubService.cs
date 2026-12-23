@@ -104,6 +104,7 @@ public class EpubService
     public string Language { get; private set; } = string.Empty;
     public byte[]? CoverImage { get; private set; }
     public string LastError { get; private set; } = string.Empty;
+    public string LastErrorKey { get; private set; } = string.Empty;
     public List<Chapter> Chapters { get; private set; } = new();
     public List<string> AllParagraphs { get; private set; } = new();
     public List<ParagraphInfo> AllParagraphDetails { get; private set; } = new();
@@ -112,12 +113,15 @@ public class EpubService
     public bool LoadBook(string filePath)
     {
         LastError = string.Empty;
+        LastErrorKey = string.Empty;
         try
         {
             if (HtmlBookLoader.IsHtmlFile(filePath))
                 return LoadHtmlBook(filePath);
             if (MarkdownBookLoader.IsMarkdownFile(filePath))
                 return LoadMarkdownBook(filePath);
+            if (MobiBookLoader.IsMobiFile(filePath))
+                return LoadMobiBook(filePath);
             return LoadEpubBook(filePath);
         }
         catch (Exception ex)
@@ -130,6 +134,7 @@ public class EpubService
             Language = string.Empty;
             ResetState();
             LastError = ex.Message;
+            LastErrorKey = (ex as BookOpenException)?.MessageKey ?? string.Empty;
             return false;
         }
     }
@@ -234,13 +239,21 @@ public class EpubService
             "Nenhum texto encontrado no Markdown.");
     }
 
+    private bool LoadMobiBook(string filePath)
+    {
+        return LoadMarkupBook(
+            filePath,
+            MobiBookLoader.Load(filePath),
+            "Nenhum texto encontrado no MOBI/AZW3.");
+    }
+
     private bool LoadMarkupBook(string filePath, HtmlBook book, string emptyError)
     {
         CurrentFile = filePath;
         // Sem ISBN ou UUID no HTML, a identidade vem do conteúdo: renomear
         // ou mover o arquivo mantém progresso, marcadores e voz.
         BookKey = BookIdentityHelper.CreateKeyFromFile(filePath);
-        CoverImage = null;
+        CoverImage = book.CoverImage;
         Title = CleanText(book.Title);
         Author = CleanText(book.Author);
         Language = NormalizeLanguage(book.Language);
@@ -332,6 +345,7 @@ public class EpubService
         Author = string.Empty;
         Language = string.Empty;
         LastError = string.Empty;
+        LastErrorKey = string.Empty;
         ResetState();
     }
 

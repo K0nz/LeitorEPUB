@@ -59,7 +59,7 @@
     "no_book_open": "No book open. Use File > Open book to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.6.0\n\nA free and open source EPUB reader with text-to-speech using Windows installed voices.\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.7.0\n\nA free and open source EPUB, MOBI, AZW3 (DRM-free), HTML and Markdown reader with text-to-speech using Windows installed voices.\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "Untitled chapter",
   "dialogs_voice_select_failed": "Windows refused to activate the voice “{0}”. The previous voice was kept; choose another voice.",
   "dialogs_voice_restore_failed": "The saved voice “{0}” is not available on Windows. The reader will use another voice.",
-  "open_filter": "EPUB, HTML and Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|All files|*.*",
+  "open_filter": "EPUB, MOBI, AZW3, HTML and Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|All files|*.*",
   "open_error": "Could not open this book.",
+  "open_drm_error": "This MOBI/AZW3 book is protected by DRM and cannot be opened.",
   "tts_unavailable": "Could not start speech reading.",
   "close": "Close",
   "menu_shortcuts": "Keyboard shortcuts",

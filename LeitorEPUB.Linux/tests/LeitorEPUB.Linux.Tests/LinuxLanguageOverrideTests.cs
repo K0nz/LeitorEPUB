@@ -36,7 +36,7 @@ public class LinuxLanguageOverrideTests
     public void EveryLanguageOverrideHasSameKeySetAsBase()
     {
         var expected = ReadFlat("pt").Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
-        Assert.Equal(120, expected.Length);
+        Assert.Equal(121, expected.Length);
 
         foreach (var code in Codes)
         {

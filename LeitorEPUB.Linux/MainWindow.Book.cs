@@ -55,6 +55,16 @@ public partial class MainWindow
                         Patterns = new[] { "*.md", "*.markdown" },
                         MimeTypes = new[] { "text/markdown", "text/x-markdown" },
                         AppleUniformTypeIdentifiers = new[] { "net.daringfireball.markdown" }
+                    },
+                    new FilePickerFileType("MOBI / AZW3")
+                    {
+                        Patterns = new[] { "*.mobi", "*.azw3", "*.azw", "*.prc" },
+                        MimeTypes = new[]
+                        {
+                            "application/x-mobipocket-ebook",
+                            "application/vnd.amazon.mobi8-ebook",
+                            "application/x-palm-database"
+                        }
                     }
                 }
             });
@@ -123,7 +133,7 @@ public partial class MainWindow
             if (!result.Success)
             {
                 RestoreReadingAfterFailedOpen(wasPlaying, wasPaused);
-                await ShowOpenError(result.Error);
+                await ShowOpenError(result.Error, _book.LastErrorKey);
                 return false;
             }
 
@@ -554,12 +564,13 @@ public partial class MainWindow
         }
     }
 
-    private async Task ShowOpenError(string? error)
+    private async Task ShowOpenError(string? error, string? errorKey = null)
     {
         if (!string.IsNullOrWhiteSpace(error))
-            AppLog.Write("Falha ao abrir EPUB: " + error);
+            AppLog.Write("Falha ao abrir livro: " + error);
 
-        await MessageDialog.ShowAsync(this, _lang.T("open_error"), _lang.T("error"), error: true);
+        var key = string.IsNullOrWhiteSpace(errorKey) ? "open_error" : errorKey;
+        await MessageDialog.ShowAsync(this, _lang.T(key), _lang.T("error"), error: true);
     }
 
     private void RestoreReadingAfterFailedOpen(bool wasPlaying, bool wasPaused)

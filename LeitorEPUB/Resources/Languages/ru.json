@@ -59,7 +59,7 @@
     "no_book_open": "Нет открытой книги. Используйте Файл > Открыть книгу, чтобы начать.",
     "save_before_exit": "Сохранить прогресс перед выходом?",
     "book_closed": "Книга успешно закрыта.",
-    "about_text": "EPUB-читалка\n\nВерсия 1.6.0\n\nБесплатная EPUB-читалка с открытым исходным кодом и преобразованием текста в речь с использованием голосов, установленных в Windows.\n\nЛицензия MIT"
+    "about_text": "EPUB-читалка\n\nВерсия 1.7.0\n\n?????????? ??????? ? ???????? ???????? ????? ??? EPUB, MOBI, AZW3 (??? DRM), HTML ? Markdown ? ??????????????? ?????? ? ???? ? ?????????????? ???????, ????????????? ? Windows.\n\nЛицензия MIT"
   },
   "title": "Читалка EPUB",
   "cancel": "Отмена",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "Глава без названия",
   "dialogs_voice_select_failed": "Windows не разрешила активировать голос «{0}». Предыдущий голос сохранён; выберите другой.",
   "dialogs_voice_restore_failed": "Сохранённый голос «{0}» недоступен в Windows. Читалка будет использовать другой голос.",
-  "open_filter": "EPUB, HTML и Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Все файлы|*.*",
+  "open_filter": "EPUB, MOBI, AZW3, HTML ? Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Все файлы|*.*",
   "open_error": "Не удалось открыть эту книгу.",
+  "open_drm_error": "??? ????? MOBI/AZW3 ???????? DRM ? ?? ????? ???? ???????.",
   "tts_unavailable": "Не удалось запустить чтение вслух.",
   "close": "Закрыть",
   "menu_shortcuts": "Сочетания клавиш",

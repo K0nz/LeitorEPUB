@@ -6,9 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>LeitorEPUB</AssemblyName>
     <RootNamespace>LeitorEPUB</RootNamespace>
-    <Version>1.6.0</Version>
-    <AssemblyVersion>1.6.0.0</AssemblyVersion>
-    <FileVersion>1.6.0.0</FileVersion>
+    <Version>1.7.0</Version>
+    <AssemblyVersion>1.7.0.0</AssemblyVersion>
+    <FileVersion>1.7.0.0</FileVersion>
     <Authors>K0nz</Authors>
     <Product>LeitorEPUB</Product>
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
@@ -28,10 +28,12 @@
 
   <ItemGroup>
     <Compile Include="..\LeitorEPUB\Models\*.cs" Link="Shared\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\LeitorEPUB\Services\BookOpenException.cs" Link="Shared\Services\BookOpenException.cs" />
     <Compile Include="..\LeitorEPUB\Services\BookSession.cs" Link="Shared\Services\BookSession.cs" />
     <Compile Include="..\LeitorEPUB\Services\EpubService.cs" Link="Shared\Services\EpubService.cs" />
     <Compile Include="..\LeitorEPUB\Services\HtmlBookLoader.cs" Link="Shared\Services\HtmlBookLoader.cs" />
     <Compile Include="..\LeitorEPUB\Services\MarkdownBookLoader.cs" Link="Shared\Services\MarkdownBookLoader.cs" />
+    <Compile Include="..\LeitorEPUB\Services\MobiBookLoader.cs" Link="Shared\Services\MobiBookLoader.cs" />
     <Compile Include="..\LeitorEPUB\Services\PlaybackCoordinator.cs" Link="Shared\Services\PlaybackCoordinator.cs" />
     <Compile Include="..\LeitorEPUB\Services\SearchService.cs" Link="Shared\Services\SearchService.cs" />
     <Compile Include="..\LeitorEPUB\Services\SettingsService.cs" Link="Shared\Services\SettingsService.cs" />

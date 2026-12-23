@@ -27,6 +27,21 @@ public class FileDropHelperTests
     }
 
     [Theory]
+    [InlineData("livro.mobi")]
+    [InlineData("LIVRO.MOBI")]
+    [InlineData("livro.azw3")]
+    [InlineData("LIVRO.AZW3")]
+    [InlineData("livro.azw")]
+    [InlineData("livro.prc")]
+    public void AcceptsMobiAndAzw3Files(string fileName)
+    {
+        var result = FileDropHelper.GetFirstBookPath(
+            new[] { @"C:\livros\capa.jpg", @"C:\livros\" + fileName });
+
+        Assert.Equal(@"C:\livros\" + fileName, result);
+    }
+
+    [Theory]
     [InlineData("capitulo.md")]
     [InlineData("LIVRO.MD")]
     [InlineData("notas.markdown")]

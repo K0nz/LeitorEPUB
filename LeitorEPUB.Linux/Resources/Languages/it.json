@@ -59,7 +59,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri libro per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.6.0\n\nUn lettore EPUB gratuito e open source con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.7.0\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",
@@ -92,8 +92,9 @@
   "bookmarks_untitled_chapter": "Capitolo senza titolo",
   "dialogs_voice_select_failed": "Il servizio vocale non ha consentito di attivare la voce «{0}». La voce precedente è stata mantenuta; scegline un'altra.",
   "dialogs_voice_restore_failed": "La voce salvata «{0}» non è disponibile in questo sistema. Il lettore userà un'altra voce.",
-  "open_filter": "EPUB, HTML e Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Tutti i file|*.*",
+  "open_filter": "EPUB, MOBI, AZW3, HTML e Markdown|*.epub;*.mobi;*.azw3;*.azw;*.prc;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Tutti i file|*.*",
   "open_error": "Impossibile aprire questo libro.",
+  "open_drm_error": "Questo libro MOBI/AZW3 ? protetto da DRM e non pu? essere aperto.",
   "tts_unavailable": "Impossibile avviare la lettura vocale.",
   "close": "Chiudi",
   "menu_shortcuts": "Scorciatoie da tastiera",

@@ -21,6 +21,7 @@ public sealed class HtmlBook
     public string Title { get; init; } = "";
     public string Author { get; init; } = "";
     public string Language { get; init; } = "";
+    public byte[]? CoverImage { get; init; }
     public List<HtmlBookPart> Parts { get; } = new();
 }
 
@@ -100,7 +101,13 @@ public static class HtmlBookLoader
     }
 
     internal static HtmlBook LoadFromHtml(
-        string html, string sourceFile, string formatName = "HTML")
+        string html,
+        string sourceFile,
+        string formatName = "HTML",
+        string? titleOverride = null,
+        string? authorOverride = null,
+        string? languageOverride = null,
+        byte[]? coverImage = null)
     {
         if (string.IsNullOrWhiteSpace(html))
             throw new InvalidDataException("O arquivo " + formatName + " está vazio.");
@@ -111,12 +118,19 @@ public static class HtmlBookLoader
         var body = document.DocumentNode.SelectSingleNode("//body") ?? document.DocumentNode;
         RemoveUnwantedNodes(body);
 
-        var title = ExtractTitle(document, body, sourceFile);
+        var title = string.IsNullOrWhiteSpace(titleOverride)
+            ? ExtractTitle(document, body, sourceFile)
+            : EpubService.CleanText(titleOverride);
         var book = new HtmlBook
         {
             Title = title,
-            Author = ExtractAuthor(document),
-            Language = ExtractLanguage(document)
+            Author = string.IsNullOrWhiteSpace(authorOverride)
+                ? ExtractAuthor(document)
+                : EpubService.CleanText(authorOverride),
+            Language = string.IsNullOrWhiteSpace(languageOverride)
+                ? ExtractLanguage(document)
+                : languageOverride.Trim(),
+            CoverImage = coverImage
         };
 
         var fragments = Split(body);
