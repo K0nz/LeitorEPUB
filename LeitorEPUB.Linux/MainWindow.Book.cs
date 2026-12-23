@@ -38,11 +38,23 @@ public partial class MainWindow
                 AllowMultiple = false,
                 FileTypeFilter = new[]
                 {
-                    new FilePickerFileType(_lang.T("open_filter"))
+                    new FilePickerFileType("EPUB")
                     {
                         Patterns = new[] { "*.epub" },
                         MimeTypes = new[] { "application/epub+zip" },
                         AppleUniformTypeIdentifiers = new[] { "org.idpf.epub-container" }
+                    },
+                    new FilePickerFileType("HTML")
+                    {
+                        Patterns = new[] { "*.html", "*.htm", "*.xhtml", "*.xht" },
+                        MimeTypes = new[] { "text/html", "application/xhtml+xml" },
+                        AppleUniformTypeIdentifiers = new[] { "public.html" }
+                    },
+                    new FilePickerFileType("Markdown")
+                    {
+                        Patterns = new[] { "*.md", "*.markdown" },
+                        MimeTypes = new[] { "text/markdown", "text/x-markdown" },
+                        AppleUniformTypeIdentifiers = new[] { "net.daringfireball.markdown" }
                     }
                 }
             });
@@ -255,7 +267,7 @@ public partial class MainWindow
                 return null;
 
             var paths = files.Select(item => item.TryGetLocalPath()).OfType<string>();
-            return FileDropHelper.GetFirstEpubPath(paths);
+            return FileDropHelper.GetFirstBookPath(paths);
         }
         catch
         {

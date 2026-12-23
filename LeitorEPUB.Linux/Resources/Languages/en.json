@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "File",
-    "open_epub": "Open EPUB",
-    "close_epub": "Close EPUB",
+    "open_epub": "Open book",
+    "close_epub": "Close book",
     "exit": "Exit",
     "settings": "Settings",
     "about": "About",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "Voice automatically changed to {0} (book language: {1})."
   },
   "messages": {
-    "no_book_open": "No book open. Use File > Open EPUB to start.",
+    "no_book_open": "No book open. Use File > Open book to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.5.0\n\nA free and open source EPUB reader with text-to-speech using the voices installed on Linux (Piper and Kokoro, or speech-dispatcher/espeak-ng).\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.6.0\n\nA free and open source EPUB reader with text-to-speech using the voices installed on Linux (Piper and Kokoro, or speech-dispatcher/espeak-ng).\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
   "end_of_book": "End of book.",
   "end_title": "Reading finished",
   "error": "Error",
-  "no_content": "Could not open this EPUB. No text was found.",
+  "no_content": "Could not open this book. No text was found.",
   "ready": "Ready",
   "delete_data_title": "Delete Data",
   "delete_data_msg": "Are you sure you want to delete all data? Progress and preferences will be removed.",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "Untitled chapter",
   "dialogs_voice_select_failed": "The speech service refused to activate the voice “{0}”. The previous voice was kept; choose another voice.",
   "dialogs_voice_restore_failed": "The saved voice “{0}” is not available on this system. The reader will use another voice.",
-  "open_filter": "EPUB|*.epub|All files|*.*",
-  "open_error": "Could not open this EPUB.",
+  "open_filter": "EPUB, HTML and Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|All files|*.*",
+  "open_error": "Could not open this book.",
   "tts_unavailable": "Could not start speech reading.",
   "close": "Close",
   "menu_shortcuts": "Keyboard shortcuts",

@@ -11,9 +11,10 @@ using LeitorEPUB.Models;
 namespace LeitorEPUB.Services;
 
 /// <summary>
-/// Lê o EPUB preservando o texto, os links e as âncoras. Arquivos de notas
-/// não entram na sequência normal de capítulos: o conteúdo deles é ligado ao
-/// ponto exato da referência e lido ali, com retorno automático ao texto.
+/// Lê EPUB, HTML e Markdown preservando o texto, os links e as âncoras.
+/// Arquivos de notas não entram na sequência normal de capítulos: o conteúdo
+/// deles é ligado ao ponto exato da referência e lido ali, com retorno
+/// automático ao texto.
 /// </summary>
 public class EpubService
 {
@@ -65,6 +66,21 @@ public class EpubService
         public string FirstNoteText { get; set; } = "";
     }
 
+    /// <summary>
+    /// Unidade de leitura vinda do EPUB ou do HTML. O HTML já chega dividido
+    /// em partes com caminhos virtuais, então todo o resto do pipeline
+    /// (capítulos, notas, links e voice) trabalha igual nos dois formatos.
+    /// </summary>
+    private sealed class SourceDocument
+    {
+        public int SpineIndex { get; init; }
+        public string FilePath { get; init; } = "";
+        public string Key { get; init; } = "";
+        public string Content { get; init; } = "";
+        public string? Title { get; init; }
+        public bool InNavigation { get; init; }
+    }
+
     private sealed class RawLinkMark
     {
         public int Start { get; set; }
@@ -98,67 +114,11 @@ public class EpubService
         LastError = string.Empty;
         try
         {
-            var book = EpubReader.ReadBook(filePath);
-
-            CurrentFile = filePath;
-            BookKey = BuildBookKey(book, filePath);
-            CoverImage = book.CoverImage;
-            Title = CleanText(book.Title);
-            Author = CleanText(book.Author);
-            if (string.IsNullOrWhiteSpace(Author) && book.AuthorList != null)
-            {
-                Author = string.Join(", ", book.AuthorList
-                    .Where(a => !string.IsNullOrWhiteSpace(a))
-                    .Select(CleanText));
-            }
-
-            Language = NormalizeLanguage(book.Schema?.Package?.Language);
-            if (string.IsNullOrEmpty(Language))
-            {
-                Language = NormalizeLanguage(book.Schema?.Package?.Metadata?.Languages?
-                    .FirstOrDefault()?.Language);
-            }
-
-            ResetState();
-
-            var navigationTitles = BuildNavigationTitleMap(book.Navigation);
-
-            // Páginas de índice não são conteúdo: sem isso o TTS narra
-            // centenas de links antes do livro começar. O documento de
-            // navegação do EPUB 3 e a referência "toc" do guia cobrem os
-            // casos mais comuns.
-            var skipPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var navigationPath = NormalizePath(book.Schema?.Epub3NavDocument?.FilePath);
-            if (!string.IsNullOrEmpty(navigationPath))
-                skipPaths.Add(navigationPath);
-
-            var guideItems = book.Schema?.Package?.Guide?.Items;
-            if (guideItems != null)
-            {
-                foreach (var guideItem in guideItems)
-                {
-                    if (!string.Equals(guideItem.Type, "toc", StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    var tocPath = NormalizePath(guideItem.Href);
-                    if (!string.IsNullOrEmpty(tocPath))
-                        skipPaths.Add(tocPath);
-                }
-            }
-
-            LoadDocuments(book, navigationTitles, skipPaths);
-            ClassifyDocuments();
-            ExtractContentAndNotes();
-            ResolveLinks();
-            AttachOrphanEndNotes();
-
-            if (AllParagraphs.Count == 0)
-            {
-                LastError = "Nenhum texto encontrado no EPUB.";
-                return false;
-            }
-
-            return true;
+            if (HtmlBookLoader.IsHtmlFile(filePath))
+                return LoadHtmlBook(filePath);
+            if (MarkdownBookLoader.IsMarkdownFile(filePath))
+                return LoadMarkdownBook(filePath);
+            return LoadEpubBook(filePath);
         }
         catch (Exception ex)
         {
@@ -172,6 +132,148 @@ public class EpubService
             LastError = ex.Message;
             return false;
         }
+    }
+
+    private bool LoadEpubBook(string filePath)
+    {
+        var book = EpubReader.ReadBook(filePath);
+
+        CurrentFile = filePath;
+        BookKey = BuildBookKey(book, filePath);
+        CoverImage = book.CoverImage;
+        Title = CleanText(book.Title);
+        Author = CleanText(book.Author);
+        if (string.IsNullOrWhiteSpace(Author) && book.AuthorList != null)
+        {
+            Author = string.Join(", ", book.AuthorList
+                .Where(a => !string.IsNullOrWhiteSpace(a))
+                .Select(CleanText));
+        }
+
+        Language = NormalizeLanguage(book.Schema?.Package?.Language);
+        if (string.IsNullOrEmpty(Language))
+        {
+            Language = NormalizeLanguage(book.Schema?.Package?.Metadata?.Languages?
+                .FirstOrDefault()?.Language);
+        }
+
+        ResetState();
+
+        var navigationTitles = BuildNavigationTitleMap(book.Navigation);
+
+        // Páginas de índice não são conteúdo: sem isso o TTS narra
+        // centenas de links antes do livro começar. O documento de
+        // navegação do EPUB 3 e a referência "toc" do guia cobrem os
+        // casos mais comuns.
+        var skipPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var navigationPath = NormalizePath(book.Schema?.Epub3NavDocument?.FilePath);
+        if (!string.IsNullOrEmpty(navigationPath))
+            skipPaths.Add(navigationPath);
+
+        var guideItems = book.Schema?.Package?.Guide?.Items;
+        if (guideItems != null)
+        {
+            foreach (var guideItem in guideItems)
+            {
+                if (!string.Equals(guideItem.Type, "toc", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var tocPath = NormalizePath(guideItem.Href);
+                if (!string.IsNullOrEmpty(tocPath))
+                    skipPaths.Add(tocPath);
+            }
+        }
+
+        var sources = new List<SourceDocument>();
+        for (var i = 0; i < book.ReadingOrder.Count; i++)
+        {
+            var item = book.ReadingOrder[i];
+            if (item == null)
+                continue;
+
+            sources.Add(new SourceDocument
+            {
+                SpineIndex = i,
+                FilePath = item.FilePath,
+                Key = item.Key ?? string.Empty,
+                Content = item.Content,
+                Title = GetNavigationTitle(navigationTitles, item),
+                InNavigation = navigationTitles.ContainsKey(NormalizePath(item.FilePath)) ||
+                               navigationTitles.ContainsKey(NormalizePath(item.Key))
+            });
+        }
+
+        LoadDocuments(sources, skipPaths);
+        ClassifyDocuments();
+        ExtractContentAndNotes();
+        ResolveLinks();
+        AttachOrphanEndNotes();
+
+        if (AllParagraphs.Count == 0)
+        {
+            LastError = "Nenhum texto encontrado no EPUB.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool LoadHtmlBook(string filePath)
+    {
+        return LoadMarkupBook(
+            filePath,
+            HtmlBookLoader.Load(filePath),
+            "Nenhum texto encontrado no HTML.");
+    }
+
+    private bool LoadMarkdownBook(string filePath)
+    {
+        return LoadMarkupBook(
+            filePath,
+            MarkdownBookLoader.Load(filePath),
+            "Nenhum texto encontrado no Markdown.");
+    }
+
+    private bool LoadMarkupBook(string filePath, HtmlBook book, string emptyError)
+    {
+        CurrentFile = filePath;
+        // Sem ISBN ou UUID no HTML, a identidade vem do conteúdo: renomear
+        // ou mover o arquivo mantém progresso, marcadores e voz.
+        BookKey = BookIdentityHelper.CreateKeyFromFile(filePath);
+        CoverImage = null;
+        Title = CleanText(book.Title);
+        Author = CleanText(book.Author);
+        Language = NormalizeLanguage(book.Language);
+
+        ResetState();
+
+        var sources = new List<SourceDocument>();
+        for (var i = 0; i < book.Parts.Count; i++)
+        {
+            var part = book.Parts[i];
+            sources.Add(new SourceDocument
+            {
+                SpineIndex = i,
+                FilePath = part.FilePath,
+                Key = part.FilePath,
+                Content = part.Content,
+                Title = part.Title
+            });
+        }
+
+        LoadDocuments(sources, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        ClassifyDocuments();
+        ExtractContentAndNotes();
+        ResolveLinks();
+        AttachOrphanEndNotes();
+
+        if (AllParagraphs.Count == 0)
+        {
+            LastError = emptyError;
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -238,14 +340,12 @@ public class EpubService
     // ============================================================
 
     private void LoadDocuments(
-        EpubBook book,
-        Dictionary<string, string> navigationTitles,
+        IEnumerable<SourceDocument> sources,
         HashSet<string> skipPaths)
     {
-        for (var i = 0; i < book.ReadingOrder.Count; i++)
+        foreach (var item in sources)
         {
-            var item = book.ReadingOrder[i];
-            if (item == null || string.IsNullOrWhiteSpace(item.Content))
+            if (string.IsNullOrWhiteSpace(item.Content))
                 continue;
             if (MatchesAnyPath(skipPaths, item.FilePath))
                 continue;
@@ -257,23 +357,23 @@ public class EpubService
 
                 var body = document.DocumentNode.SelectSingleNode("//body")
                            ?? document.DocumentNode;
-                var title = GetNavigationTitle(navigationTitles, item)
-                            ?? ExtractTitle(document, body)
-                            ?? "Section " + (i + 1);
+                var title = !string.IsNullOrWhiteSpace(item.Title)
+                    ? item.Title
+                    : ExtractTitle(document, body)
+                      ?? "Section " + (item.SpineIndex + 1);
                 var filePath = NormalizePath(item.FilePath);
                 if (string.IsNullOrEmpty(filePath) || _documents.ContainsKey(filePath))
                     continue;
 
                 var info = new DocumentInfo
                 {
-                    SpineIndex = i,
+                    SpineIndex = item.SpineIndex,
                     FilePath = filePath,
-                    Key = item.Key ?? string.Empty,
+                    Key = item.Key,
                     Title = title,
                     Dom = document,
                     Body = body,
-                    InNavigation = navigationTitles.ContainsKey(filePath) ||
-                                   navigationTitles.ContainsKey(NormalizePath(item.Key))
+                    InNavigation = item.InNavigation
                 };
 
                 info.NameSuggestsNotes = NameSuggestsNotes(filePath);
@@ -288,7 +388,7 @@ public class EpubService
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(
-                    "Falha ao processar seção do EPUB: " + ex.Message);
+                    "Falha ao processar seção do livro: " + ex.Message);
             }
         }
     }
@@ -935,7 +1035,7 @@ public class EpubService
         return string.Join("/", parts);
     }
 
-    private static string ExtractAnchor(string href)
+    internal static string ExtractAnchor(string href)
     {
         var hash = href.IndexOf('#');
         if (hash < 0 || hash == href.Length - 1)
@@ -959,7 +1059,7 @@ public class EpubService
     private static string AnchorKey(string filePath, string anchor) =>
         NormalizePath(filePath) + "#" + anchor;
 
-    private static bool IsExternalHref(string href)
+    internal static bool IsExternalHref(string href)
     {
         var value = href.Trim();
         if (value.StartsWith("//", StringComparison.Ordinal) ||
@@ -1199,6 +1299,7 @@ public class EpubService
                role.Contains("doc-backlink") ||
                className.Contains("backlink") ||
                className.Contains("backref") ||
+               className.Contains("back-ref") ||
                id.Contains("backlink") ||
                id.Contains("backref") ||
                (string.Equals(node.Name, "a", StringComparison.OrdinalIgnoreCase) &&
@@ -2091,7 +2192,7 @@ public class EpubService
         return string.IsNullOrWhiteSpace(titleText) ? null : titleText;
     }
 
-    private static string CleanText(string? value)
+    internal static string CleanText(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return string.Empty;
@@ -2120,7 +2221,7 @@ public class EpubService
         ["zho"] = "zh", ["chi"] = "zh", ["jpn"] = "ja", ["kor"] = "ko", ["rus"] = "ru"
     };
 
-    private static string NormalizeLanguage(string? language)
+    internal static string NormalizeLanguage(string? language)
     {
         if (string.IsNullOrWhiteSpace(language))
             return string.Empty;

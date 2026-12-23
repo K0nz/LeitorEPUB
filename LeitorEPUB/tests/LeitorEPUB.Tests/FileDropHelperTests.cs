@@ -7,17 +7,60 @@ public class FileDropHelperTests
     [Fact]
     public void ReturnsTheFirstEpubCaseInsensitively()
     {
-        var result = FileDropHelper.GetFirstEpubPath(
+        var result = FileDropHelper.GetFirstBookPath(
             new[] { @"C:\livros\capa.jpg", @"C:\livros\Ilíada.EPUB", @"C:\livros\outro.epub" });
 
         Assert.Equal(@"C:\livros\Ilíada.EPUB", result);
     }
 
-    [Fact]
-    public void IgnoresFilesThatAreNotEpub()
+    [Theory]
+    [InlineData("pagina.html")]
+    [InlineData("pagina.HTM")]
+    [InlineData("capitulo.xhtml")]
+    [InlineData("capitulo.XHT")]
+    public void AcceptsHtmlFiles(string fileName)
     {
-        var result = FileDropHelper.GetFirstEpubPath(
-            new[] { @"C:\livros\nota.txt", @"C:\livros\livro.pdf" });
+        var result = FileDropHelper.GetFirstBookPath(
+            new[] { @"C:\livros\capa.jpg", @"C:\livros\" + fileName });
+
+        Assert.Equal(@"C:\livros\" + fileName, result);
+    }
+
+    [Theory]
+    [InlineData("capitulo.md")]
+    [InlineData("LIVRO.MD")]
+    [InlineData("notas.markdown")]
+    [InlineData("NOTAS.MARKDOWN")]
+    public void AcceptsMarkdownFiles(string fileName)
+    {
+        var result = FileDropHelper.GetFirstBookPath(
+            new[] { @"C:\livros\capa.jpg", @"C:\livros\" + fileName });
+
+        Assert.Equal(@"C:\livros\" + fileName, result);
+    }
+
+    [Fact]
+    public void ReturnsTheFirstBookWhenEpubHtmlAndMarkdownAreMixed()
+    {
+        var result = FileDropHelper.GetFirstBookPath(
+            new[]
+            {
+                @"C:\livros\nota.txt", @"C:\livros\livro.md",
+                @"C:\livros\artigo.html", @"C:\livros\livro.epub"
+            });
+
+        Assert.Equal(@"C:\livros\livro.md", result);
+    }
+
+    [Fact]
+    public void IgnoresFilesThatAreNotSupportedBooks()
+    {
+        var result = FileDropHelper.GetFirstBookPath(
+            new[]
+            {
+                @"C:\livros\nota.txt", @"C:\livros\livro.pdf",
+                @"C:\livros\livro.docx", @"C:\livros\x.html.bak"
+            });
 
         Assert.Null(result);
     }
@@ -25,18 +68,18 @@ public class FileDropHelperTests
     [Fact]
     public void ReturnsNullForNullList()
     {
-        Assert.Null(FileDropHelper.GetFirstEpubPath(null));
+        Assert.Null(FileDropHelper.GetFirstBookPath(null));
     }
 
     [Fact]
     public void ReturnsNullForEmptyList()
     {
-        Assert.Null(FileDropHelper.GetFirstEpubPath(Array.Empty<string>()));
+        Assert.Null(FileDropHelper.GetFirstBookPath(Array.Empty<string>()));
     }
 
     [Fact]
     public void ReturnsNullForBlankPaths()
     {
-        Assert.Null(FileDropHelper.GetFirstEpubPath(new[] { "", "   " }));
+        Assert.Null(FileDropHelper.GetFirstBookPath(new[] { "", "   " }));
     }
 }

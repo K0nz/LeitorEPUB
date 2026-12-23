@@ -1,7 +1,7 @@
 # Leitor EPUB para Linux
 
 Versão para Linux do Leitor EPUB, feita em Avalonia 11 sobre .NET 10. Reaproveita
-o núcleo da versão Windows (modelos, leitura de EPUB, busca, progresso,
+o núcleo da versão Windows (modelos, leitura de EPUB, HTML e Markdown, busca, progresso,
 marcadores, notas, coordenação da leitura em voz alta e preferências) e troca
 apenas a interface e a integração com o sistema operacional.
 
@@ -9,7 +9,8 @@ A versão Windows (WPF) continua intacta em `../LeitorEPUB`.
 
 ## Recursos
 
-- Abre EPUB 2 e EPUB 3, com capítulos, parágrafos, índice e leitura guiada.
+- Abre EPUB 2 e EPUB 3, HTML (`.html`, `.htm`, `.xhtml`, `.xht`) e Markdown
+  (`.md`, `.markdown`), com capítulos, parágrafos, notas, links e índice.
 - Leitura em voz alta com destaque da frase e rolagem automática.
 - Vozes neurais opcionais **Piper** e **Kokoro** (mais naturais), com escolha de
   voz por livro. Se elas não estiverem instaladas, usa `speech-dispatcher`
@@ -18,7 +19,8 @@ A versão Windows (WPF) continua intacta em `../LeitorEPUB`.
   tipografia com prévia e temas claro, escuro e do sistema.
 - Busca no livro, marcadores, progresso salvo por livro e retomada da posição.
 - 12 idiomas de interface, incluindo português, com textos específicos do Linux.
-- Arrastar e soltar `.epub`, abrir por linha de comando e instância única: um
+- Arrastar e soltar `.epub`, `.html`, `.htm`, `.xhtml`, `.xht`, `.md` e
+  `.markdown`, abrir por linha de comando e instância única: um
   segundo lançamento com um arquivo entrega o caminho à janela já aberta.
 - Associação com arquivos `.epub` por entrada `.desktop` e `xdg-mime`, instalada
   no perfil do usuário, sem administrador.
@@ -100,7 +102,7 @@ Para rodar sem instalar:
 dotnet run --project LeitorEPUB.Linux/LeitorEPUB.Linux.csproj -- /caminho/do/livro.epub
 ```
 
-O script `validar-wsl.sh` compila em Release, roda os 240 testes, publica uma
+O script `validar-wsl.sh` compila em Release, roda a suíte de testes, publica uma
 cópia de validação e confere se as 12 traduções Linux foram parar na saída:
 
 ```bash

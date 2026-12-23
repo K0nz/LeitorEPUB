@@ -18,7 +18,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
         // "Abrir com" do Explorer entrega o caminho em e.Args.
-        var initialFile = FileDropHelper.GetFirstEpubPath(e.Args);
+        var initialFile = FileDropHelper.GetFirstBookPath(e.Args);
 
         _singleInstance = new SingleInstanceHelper();
         if (!_singleInstance.IsFirstInstance)

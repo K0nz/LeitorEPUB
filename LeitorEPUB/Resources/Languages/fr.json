@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "Fichier",
-    "open_epub": "Ouvrir EPUB",
-    "close_epub": "Fermer EPUB",
+    "open_epub": "Ouvrir un livre",
+    "close_epub": "Fermer le livre",
     "exit": "Quitter",
     "settings": "Paramètres",
     "about": "À propos",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "Voix automatiquement changée pour {0} (langue du livre : {1})."
   },
   "messages": {
-    "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir EPUB pour commencer.",
+    "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir un livre pour commencer.",
     "save_before_exit": "Voulez-vous enregistrer la progression avant de quitter ?",
     "book_closed": "Livre fermé avec succès.",
-    "about_text": "Lecteur EPUB\n\nVersion 1.5.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
+    "about_text": "Lecteur EPUB\n\nVersion 1.6.0\n\nUn lecteur EPUB gratuit et open source avec synthèse vocale utilisant les voix installées sous Windows.\n\nLicence MIT"
   },
   "title": "Lecteur EPUB",
   "cancel": "Annuler",
   "end_of_book": "Fin du livre.",
   "end_title": "Lecture terminée",
   "error": "Erreur",
-  "no_content": "Impossible d'ouvrir cet EPUB. Aucun texte n'a été trouvé.",
+  "no_content": "Impossible d'ouvrir ce livre. Aucun texte n'a été trouvé.",
   "ready": "Prêt",
   "delete_data_title": "Supprimer les données",
   "delete_data_msg": "Voulez-vous vraiment supprimer toutes les données ? La progression et les préférences seront effacées.",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "Chapitre sans titre",
   "dialogs_voice_select_failed": "Activation de la voix « {0} » refusée par Windows. La voix précédente a été conservée ; choisissez une autre voix.",
   "dialogs_voice_restore_failed": "La voix enregistrée « {0} » est indisponible sous Windows. Le lecteur utilisera une autre voix.",
-  "open_filter": "EPUB|*.epub|Tous les fichiers|*.*",
-  "open_error": "Impossible d'ouvrir cet EPUB.",
+  "open_filter": "EPUB, HTML et Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Tous les fichiers|*.*",
+  "open_error": "Impossible d'ouvrir ce livre.",
   "tts_unavailable": "Impossible de démarrer la lecture vocale.",
   "close": "Fermer",
   "menu_shortcuts": "Raccourcis clavier",

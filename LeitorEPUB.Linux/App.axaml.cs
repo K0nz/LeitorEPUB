@@ -22,7 +22,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var args = desktop.Args ?? Array.Empty<string>();
-            var initialFile = FileDropHelper.GetFirstEpubPath(args);
+            var initialFile = FileDropHelper.GetFirstBookPath(args);
 
             _singleInstance = new SingleInstanceHelper();
             if (!_singleInstance.IsFirstInstance &&

@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "文件",
-    "open_epub": "打开 EPUB",
-    "close_epub": "关闭 EPUB",
+    "open_epub": "打开书籍",
+    "close_epub": "关闭书籍",
     "exit": "退出",
     "settings": "设置",
     "about": "关于",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "语音已自动切换为{0}（书籍语言：{1}）。"
   },
   "messages": {
-    "no_book_open": "未打开书籍。使用 文件 > 打开 EPUB 开始。",
+    "no_book_open": "未打开书籍。使用 文件 > 打开书籍 开始。",
     "save_before_exit": "退出前保存阅读进度？",
     "book_closed": "书籍已成功关闭。",
-    "about_text": "EPUB阅读器\n\n版本 1.5.0\n\n一款免费开源的EPUB阅读器，使用Linux上安装的语音（Piper和Kokoro，或speech-dispatcher/espeak-ng）进行文字转语音。\n\nMIT许可证"
+    "about_text": "EPUB阅读器\n\n版本 1.6.0\n\n一款免费开源的EPUB阅读器，使用Linux上安装的语音（Piper和Kokoro，或speech-dispatcher/espeak-ng）进行文字转语音。\n\nMIT许可证"
   },
   "title": "EPUB 阅读器",
   "cancel": "取消",
   "end_of_book": "本书已结束。",
   "end_title": "阅读完成",
   "error": "错误",
-  "no_content": "无法打开此 EPUB。未找到文本。",
+  "no_content": "无法打开此书籍。未找到文本。",
   "ready": "就绪",
   "delete_data_title": "删除数据",
   "delete_data_msg": "确定要删除所有数据吗？阅读进度和偏好设置将被删除。",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "无标题章节",
   "dialogs_voice_select_failed": "语音服务拒绝激活语音“{0}”。已保留之前的语音；请选择其他语音。",
   "dialogs_voice_restore_failed": "保存的语音“{0}”在此系统上不可用。阅读器将使用其他语音。",
-  "open_filter": "EPUB|*.epub|所有文件|*.*",
-  "open_error": "无法打开此 EPUB。",
+  "open_filter": "EPUB、HTML 和 Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|所有文件|*.*",
+  "open_error": "无法打开此书籍。",
   "tts_unavailable": "无法启动语音朗读。",
   "close": "关闭",
   "menu_shortcuts": "键盘快捷键",

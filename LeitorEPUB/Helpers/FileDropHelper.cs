@@ -4,20 +4,28 @@ using System.Collections.Generic;
 namespace LeitorEPUB.Helpers;
 
 /// <summary>
-/// Escolhe o primeiro EPUB de uma lista de arquivos arrastados ou recebidos
-/// pela linha de comando.
+/// Escolhe o primeiro livro (EPUB, HTML ou Markdown) de uma lista de arquivos
+/// arrastados ou recebidos pela linha de comando.
 /// </summary>
 public static class FileDropHelper
 {
-    public static string? GetFirstEpubPath(IEnumerable<string>? paths)
+    public static string? GetFirstBookPath(IEnumerable<string>? paths)
     {
         if (paths == null)
             return null;
 
         foreach (var path in paths)
         {
-            if (!string.IsNullOrWhiteSpace(path) &&
-                path.EndsWith(".epub", StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(path))
+                continue;
+
+            if (path.EndsWith(".epub", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".xhtml", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".xht", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".markdown", StringComparison.OrdinalIgnoreCase))
             {
                 return path;
             }

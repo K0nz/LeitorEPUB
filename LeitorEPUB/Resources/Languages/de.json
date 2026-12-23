@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "Datei",
-    "open_epub": "EPUB öffnen",
-    "close_epub": "EPUB schließen",
+    "open_epub": "Buch öffnen",
+    "close_epub": "Buch schließen",
     "exit": "Beenden",
     "settings": "Einstellungen",
     "about": "Über",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "Stimme automatisch auf {0} geändert (Buchsprache: {1})."
   },
   "messages": {
-    "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > EPUB öffnen zum Starten.",
+    "no_book_open": "Kein Buch geöffnet. Verwenden Sie Datei > Buch öffnen zum Starten.",
     "save_before_exit": "Möchten Sie den Fortschritt vor dem Beenden speichern?",
     "book_closed": "Buch erfolgreich geschlossen.",
-    "about_text": "EPUB-Reader\n\nVersion 1.5.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
+    "about_text": "EPUB-Reader\n\nVersion 1.6.0\n\nEin kostenloser Open-Source-EPUB-Reader mit Text-to-Speech unter Verwendung der in Windows installierten Stimmen.\n\nMIT-Lizenz"
   },
   "title": "EPUB-Leser",
   "cancel": "Abbrechen",
   "end_of_book": "Ende des Buches.",
   "end_title": "Lesen beendet",
   "error": "Fehler",
-  "no_content": "Diese EPUB-Datei konnte nicht geöffnet werden. Es wurde kein Text gefunden.",
+  "no_content": "Dieses Buch konnte nicht geöffnet werden. Es wurde kein Text gefunden.",
   "ready": "Bereit",
   "delete_data_title": "Daten löschen",
   "delete_data_msg": "Möchten Sie wirklich alle Daten löschen? Fortschritt und Einstellungen werden entfernt.",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "Kapitel ohne Titel",
   "dialogs_voice_select_failed": "Windows hat die Aktivierung der Stimme „{0}“ abgelehnt. Die vorherige Stimme bleibt aktiv; wähle eine andere Stimme.",
   "dialogs_voice_restore_failed": "Die gespeicherte Stimme „{0}“ ist unter Windows nicht verfügbar. Der Reader verwendet eine andere Stimme.",
-  "open_filter": "EPUB|*.epub|Alle Dateien|*.*",
-  "open_error": "Diese EPUB-Datei konnte nicht geöffnet werden.",
+  "open_filter": "EPUB, HTML und Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Alle Dateien|*.*",
+  "open_error": "Dieses Buch konnte nicht geöffnet werden.",
   "tts_unavailable": "Die Sprachausgabe konnte nicht gestartet werden.",
   "close": "Schließen",
   "menu_shortcuts": "Tastenkürzel",

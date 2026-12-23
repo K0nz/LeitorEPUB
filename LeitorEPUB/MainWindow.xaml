@@ -14,10 +14,10 @@
         <Menu DockPanel.Dock="Top" Background="{DynamicResource MenuBackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}">
             <!-- Menu Arquivo -->
             <MenuItem x:Name="MenuFile" Header="Arquivo">
-                <MenuItem x:Name="MenuOpen" Header="Abrir EPUB" Click="OpenEpub_Click" InputGestureText="Ctrl+O"/>
+                <MenuItem x:Name="MenuOpen" Header="Abrir livro" Click="OpenEpub_Click" InputGestureText="Ctrl+O"/>
                 <MenuItem x:Name="MenuAssociateEpub" Header="Abrir EPUB com duplo clique..." Click="AssociateEpub_Click"/>
                 <Separator/>
-                <MenuItem x:Name="MenuCloseEpub" Header="Fechar EPUB" Click="CloseEpub_Click" InputGestureText="Ctrl+W" IsEnabled="False"/>
+                <MenuItem x:Name="MenuCloseEpub" Header="Fechar livro" Click="CloseEpub_Click" InputGestureText="Ctrl+W" IsEnabled="False"/>
                 <Separator/>
                 <MenuItem x:Name="MenuDelete" Header="Apagar Dados" Click="DeleteData_Click"/>
                 <Separator/>
@@ -202,7 +202,7 @@
                                        FontSize="15" TextAlignment="Center" TextWrapping="Wrap"
                                        Foreground="{DynamicResource MutedForegroundBrush}"
                                        Margin="0,6,0,20"/>
-                            <Button x:Name="EmptyOpenButton" Content="Abrir EPUB"
+                            <Button x:Name="EmptyOpenButton" Content="Abrir livro"
                                     MinWidth="180" Height="42" Padding="18,8"
                                     HorizontalAlignment="Center"
                                     Style="{StaticResource ControlButton}"

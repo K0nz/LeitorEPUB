@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "Arquivo",
-    "open_epub": "Abrir EPUB",
-    "close_epub": "Fechar EPUB",
+    "open_epub": "Abrir livro",
+    "close_epub": "Fechar livro",
     "exit": "Sair",
     "settings": "Configurações",
     "about": "Sobre",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "Voz alterada automaticamente para {0} (idioma do livro: {1})."
   },
   "messages": {
-    "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir EPUB para começar.",
+    "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir livro para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-    "about_text": "Leitor EPUB\n\nVersão 1.5.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB\n\nVersão 1.6.0\n\nUm leitor EPUB gratuito e de código aberto com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
   },
   "title": "Leitor EPUB",
   "cancel": "Cancelar",
   "end_of_book": "Fim do livro.",
   "end_title": "Leitura concluída",
   "error": "Erro",
-  "no_content": "Não foi possível abrir este EPUB. Nenhum texto foi encontrado.",
+  "no_content": "Não foi possível abrir este livro. Nenhum texto foi encontrado.",
   "ready": "Pronto",
   "delete_data_title": "Apagar Dados",
   "delete_data_msg": "Tem certeza que deseja apagar todos os dados? O progresso e as preferências serão removidos.",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "Capítulo sem título",
   "dialogs_voice_select_failed": "O Windows não permitiu ativar a voz “{0}”. A voz anterior foi mantida; escolha outra voz.",
   "dialogs_voice_restore_failed": "A voz salva “{0}” não está disponível no Windows. O leitor usará outra voz.",
-  "open_filter": "EPUB|*.epub|Todos os arquivos|*.*",
-  "open_error": "Não foi possível abrir este EPUB.",
+  "open_filter": "EPUB, HTML e Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|Todos os arquivos|*.*",
+  "open_error": "Não foi possível abrir este livro.",
   "tts_unavailable": "Não foi possível iniciar a leitura de voz.",
   "close": "Fechar",
   "menu_shortcuts": "Atalhos de teclado",

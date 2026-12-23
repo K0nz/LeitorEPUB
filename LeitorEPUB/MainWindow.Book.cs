@@ -253,7 +253,7 @@ public partial class MainWindow
         if (!data.GetDataPresent(DataFormats.FileDrop))
             return null;
 
-        return FileDropHelper.GetFirstEpubPath(data.GetData(DataFormats.FileDrop) as string[]);
+        return FileDropHelper.GetFirstBookPath(data.GetData(DataFormats.FileDrop) as string[]);
     }
 
     // ============================================================

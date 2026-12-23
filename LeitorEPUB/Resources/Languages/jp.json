@@ -1,8 +1,8 @@
 {
   "menu": {
     "file": "ファイル",
-    "open_epub": "EPUBを開く",
-    "close_epub": "EPUBを閉じる",
+    "open_epub": "本を開く",
+    "close_epub": "本を閉じる",
     "exit": "終了",
     "settings": "設定",
     "about": "について",
@@ -56,17 +56,17 @@
     "voice_changed_auto": "音声が自動的に{0}に変更されました（書籍の言語：{1}）。"
   },
   "messages": {
-    "no_book_open": "本が開かれていません。ファイル > EPUBを開く で開始してください。",
+    "no_book_open": "本が開かれていません。ファイル > 本を開く で開始してください。",
     "save_before_exit": "終了前に進捗を保存しますか？",
     "book_closed": "本を正常に閉じました。",
-    "about_text": "EPUBリーダー\n\nバージョン 1.5.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
+    "about_text": "EPUBリーダー\n\nバージョン 1.6.0\n\nWindowsにインストールされた音声を使用したテキスト読み上げ機能付きの無料オープンソースEPUBリーダー。\n\nMITライセンス"
   },
   "title": "EPUB リーダー",
   "cancel": "キャンセル",
   "end_of_book": "本の終わりです。",
   "end_title": "読書完了",
   "error": "エラー",
-  "no_content": "この EPUB を開けませんでした。テキストが見つかりません。",
+  "no_content": "この本を開けませんでした。テキストが見つかりません。",
   "ready": "準備完了",
   "delete_data_title": "データを削除",
   "delete_data_msg": "すべてのデータを削除してもよろしいですか？読書の進捗と設定が削除されます。",
@@ -92,8 +92,8 @@
   "bookmarks_untitled_chapter": "無題の章",
   "dialogs_voice_select_failed": "Windows が音声「{0}」の有効化を拒否しました。前の音声を維持しています。別の音声を選択してください。",
   "dialogs_voice_restore_failed": "保存された音声「{0}」は Windows で利用できません。別の音声を使用します。",
-  "open_filter": "EPUB|*.epub|すべてのファイル|*.*",
-  "open_error": "この EPUB を開けませんでした。",
+  "open_filter": "EPUB、HTML、Markdown|*.epub;*.html;*.htm;*.xhtml;*.xht;*.md;*.markdown|すべてのファイル|*.*",
+  "open_error": "この本を開けませんでした。",
   "tts_unavailable": "音声読み上げを開始できませんでした。",
   "close": "閉じる",
   "menu_shortcuts": "キーボードショートカット",

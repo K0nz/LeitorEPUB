@@ -301,9 +301,9 @@ public partial class MainWindow : Window
     private void BuildMenus(Menu menu)
     {
         // Arquivo
-        MenuOpen = MenuItemFor("Abrir EPUB", () => _ = OpenEpubWithDialogAsync(), new KeyGesture(Key.O, KeyModifiers.Control));
+        MenuOpen = MenuItemFor("Abrir livro", () => _ = OpenEpubWithDialogAsync(), new KeyGesture(Key.O, KeyModifiers.Control));
         MenuAssociateEpub = MenuItemFor("Abrir EPUB com duplo clique...", () => _ = AssociateEpubAsync());
-        MenuCloseEpub = MenuItemFor("Fechar EPUB", CloseCurrentBook, new KeyGesture(Key.W, KeyModifiers.Control));
+        MenuCloseEpub = MenuItemFor("Fechar livro", CloseCurrentBook, new KeyGesture(Key.W, KeyModifiers.Control));
         MenuCloseEpub.IsEnabled = false;
         MenuDelete = MenuItemFor("Apagar Dados", () => _ = DeleteDataAsync());
         MenuExit = MenuItemFor("Sair", Close);
@@ -581,7 +581,7 @@ public partial class MainWindow : Window
             HorizontalAlignment = HorizontalAlignment.Center
         };
         EmptyTagline.Classes.Add("muted");
-        EmptyOpenButton = Ui.Button("Abrir EPUB", () => _ = OpenEpubWithDialogAsync(), "control",
+        EmptyOpenButton = Ui.Button("Abrir livro", () => _ = OpenEpubWithDialogAsync(), "control",
             minWidth: 180, height: 42);
         EmptyOpenButton.HorizontalAlignment = HorizontalAlignment.Center;
         EmptyOpenButton.FontSize = 14;
