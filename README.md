@@ -20,7 +20,7 @@ A free and open source EPUB, MOBI, AZW3 (DRM-free), HTML and Markdown reader for
 - Right-to-left layout for Arabic: the interface mirrors and Arabic book text is aligned RTL. With an RTL voice, the horizontal arrows follow the reading direction.
 - Light, dark and system themes.
 - Resizable, closable chapter index; window size and position are remembered.
-- Opens `.epub`, `.mobi`, `.azw3`, `.azw`, `.prc`, `.html`, `.htm`, `.xhtml`, `.xht`, `.md` and `.markdown` files by drag-and-drop, Windows "Open with", or a double-click after registering the file association in **File > Open EPUB with a double-click...**.
+- Opens `.epub`, `.mobi`, `.azw3`, `.azw`, `.prc`, `.html`, `.htm`, `.xhtml`, `.xht`, `.md` and `.markdown` files by drag-and-drop, Windows "Open with", or a double-click after registering the file associations in **File > Open books with a double-click...**.
 - Runs as a single instance: opening another book while the reader is open loads it in the existing window.
 - Keyboard shortcuts with an F1 help window, visible focus states and accessible button names.
 - Voice selection with clear feedback when Windows refuses a voice; the previous voice is kept instead of silently switching.
@@ -64,7 +64,7 @@ The release zip is self-contained: you do **not** need to install the .NET runti
 
 ## How to use
 
-1. Open **File > Open book** and select an EPUB, MOBI, AZW3, HTML or Markdown file, drag a supported file onto the window, or use **File > Open EPUB with a double-click...** once to register the EPUB file association.
+1. Open **File > Open book** and select an EPUB, MOBI, AZW3, HTML or Markdown file, drag a supported file onto the window, or use **File > Open books with a double-click...** once to register the supported file associations (EPUB, MOBI, AZW3, HTML and Markdown).
 2. Press **Play** to start reading aloud.
 3. Click any paragraph on screen to start reading from that point. The app highlights the spoken phrase and scrolls to keep it visible.
 4. Use **Previous** and **Next** to move one paragraph at a time.
@@ -78,7 +78,7 @@ The release zip is self-contained: you do **not** need to install the .NET runti
 12. Use **Reading > Stop after** to pause automatically after 5 to 60 minutes.
 13. Press `F1` at any time to see the complete shortcut list.
 
-For double-click opening, use **File > Open EPUB with a double-click...**. Windows registers the app for the current user; if another program remains the default, confirm **Leitor EPUB** in Windows Settings > Default apps. No administrator rights are required.
+For double-click opening, use **File > Open books with a double-click...**. Windows registers Leitor EPUB for all supported book formats for the current user; if another program remains the default for any of them, confirm **Leitor EPUB** in Windows Settings > Default apps. No administrator rights are required.
 
 Footnotes appear as links in the text. In **Settings > Notes**, choose whether the app reads each note and returns automatically, or stops and waits for `Enter` (read the note) or `Esc` (continue). `Backspace` returns from a note to the text.
 

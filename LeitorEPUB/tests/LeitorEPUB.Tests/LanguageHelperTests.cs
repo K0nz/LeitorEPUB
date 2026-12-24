@@ -47,6 +47,24 @@ public class LanguageHelperTests
         Assert.Equal("File", helper.T("menu_file"));
     }
 
+    [Theory]
+    [MemberData(nameof(LanguageCodes))]
+    public void AssociationMessagesMentionAllSupportedFormats(string code)
+    {
+        var helper = new LanguageHelper();
+        Assert.True(helper.LoadLanguage(code));
+
+        var needsDefault = helper.T("association_needs_default");
+        Assert.Contains("EPUB", needsDefault, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("MOBI", needsDefault, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("AZW3", needsDefault, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("HTML", needsDefault, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Markdown", needsDefault, StringComparison.OrdinalIgnoreCase);
+
+        var title = helper.T("association_title");
+        Assert.DoesNotContain(".epub", title, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void UnknownKeyReturnsTheKeyInsteadOfThrowing()
     {

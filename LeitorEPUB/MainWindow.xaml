@@ -15,7 +15,7 @@
             <!-- Menu Arquivo -->
             <MenuItem x:Name="MenuFile" Header="Arquivo">
                 <MenuItem x:Name="MenuOpen" Header="Abrir livro" Click="OpenEpub_Click" InputGestureText="Ctrl+O"/>
-                <MenuItem x:Name="MenuAssociateEpub" Header="Abrir EPUB com duplo clique..." Click="AssociateEpub_Click"/>
+                <MenuItem x:Name="MenuAssociateEpub" Header="Abrir livros com duplo clique..." Click="AssociateEpub_Click"/>
                 <Separator/>
                 <MenuItem x:Name="MenuCloseEpub" Header="Fechar livro" Click="CloseEpub_Click" InputGestureText="Ctrl+W" IsEnabled="False"/>
                 <Separator/>

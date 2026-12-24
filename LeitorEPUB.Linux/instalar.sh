@@ -2,7 +2,7 @@
 # Instala o Leitor EPUB no perfil do usuário (~/.local), sem sudo:
 #   - copia o aplicativo publicado para ~/.local/share/leitor-epub
 #   - cria o comando "leitor-epub" em ~/.local/bin
-#   - instala ícone, atalho no menu e associação com arquivos .epub
+#   - instala ícone, atalho no menu e associação com os formatos de livro suportados
 #
 # Uso:
 #   ./instalar.sh              instala (ou atualiza)
@@ -10,7 +10,18 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MIME="application/epub+zip"
+MIMES=(
+  "application/epub+zip"
+  "application/x-mobipocket-ebook"
+  "application/vnd.amazon.mobi8-ebook"
+  "text/html"
+  "application/xhtml+xml"
+  "text/markdown"
+)
+MIME_TYPE_LINE=""
+for mime in "${MIMES[@]}"; do
+  MIME_TYPE_LINE+="$mime;"
+done
 DESKTOP_ID="leitor-epub.desktop"
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -83,23 +94,27 @@ AWK
 
 update_mimeapps() {
   mkdir -p "$CONFIG_HOME"
-  local tmp
-  tmp="$(mktemp)"
-  if [[ -f "$MIMEAPPS" ]]; then
-    awk -v mime="$MIME" -v entry="$DESKTOP_ID;" "$UPDATE_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
-  else
-    awk -v mime="$MIME" -v entry="$DESKTOP_ID;" "$UPDATE_MIMEAPPS_AWK" /dev/null > "$tmp"
-  fi
-  mv "$tmp" "$MIMEAPPS"
+  local mime tmp
+  for mime in "${MIMES[@]}"; do
+    tmp="$(mktemp)"
+    if [[ -f "$MIMEAPPS" ]]; then
+      awk -v mime="$mime" -v entry="$DESKTOP_ID;" "$UPDATE_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
+    else
+      awk -v mime="$mime" -v entry="$DESKTOP_ID;" "$UPDATE_MIMEAPPS_AWK" /dev/null > "$tmp"
+    fi
+    mv "$tmp" "$MIMEAPPS"
+  done
   chmod 644 "$MIMEAPPS"
 }
 
 remove_from_mimeapps() {
   [[ -f "$MIMEAPPS" ]] || return 0
-  local tmp
-  tmp="$(mktemp)"
-  awk -v mime="$MIME" -v entry="$DESKTOP_ID;" "$REMOVE_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
-  mv "$tmp" "$MIMEAPPS"
+  local mime tmp
+  for mime in "${MIMES[@]}"; do
+    tmp="$(mktemp)"
+    awk -v mime="$mime" -v entry="$DESKTOP_ID;" "$REMOVE_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
+    mv "$tmp" "$MIMEAPPS"
+  done
   chmod 644 "$MIMEAPPS"
   rm -f "$MIMEAPPS.new"
 }
@@ -163,7 +178,7 @@ fi
 
 mkdir -p "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
 
-# Comando de terminal: leitor-epub [arquivo.epub]
+# Comando de terminal: leitor-epub [arquivo]
 {
   echo '#!/usr/bin/env sh'
   printf 'exec %s "$@"\n' "$(quote_value "$APP_DIR/LeitorEPUB")"
@@ -187,27 +202,29 @@ if [[ -n "$ICON_SOURCE" ]]; then
   cp "$ICON_SOURCE" "$ICON_FILE"
 fi
 
-# Entrada no menu de aplicativos, com %U para receber arquivos .epub.
+# Entrada no menu de aplicativos, com %U para receber arquivos dos formatos suportados.
 EXEC_LAUNCHER="$(quote_value "$LAUNCHER")"
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
 Version=1.0
 Name=Leitor EPUB
-Comment=Leitor de EPUB com leitura em voz alta
+Comment=Leitor de livros em voz alta
 Exec=$EXEC_LAUNCHER %U
 Icon=leitor-epub
 Terminal=false
 Categories=Office;Viewer;
-MimeType=$MIME;
+MimeType=$MIME_TYPE_LINE
 StartupNotify=true
 StartupWMClass=LeitorEPUB
 EOF
 chmod 644 "$DESKTOP_FILE"
 
-# Associação .epub como padrão do usuário.
+# Associação dos formatos suportados como padrão do usuário.
 if command -v xdg-mime >/dev/null 2>&1; then
-  xdg-mime default "$DESKTOP_ID" "$MIME" >/dev/null 2>&1 || true
+  for mime in "${MIMES[@]}"; do
+    xdg-mime default "$DESKTOP_ID" "$mime" >/dev/null 2>&1 || true
+  done
 fi
 update_mimeapps
 rm -f "$MIMEAPPS.new"
@@ -220,9 +237,9 @@ echo "Leitor EPUB instalado com sucesso!"
 echo "  Aplicativo: $APP_DIR/LeitorEPUB"
 echo "  Comando:    $LAUNCHER"
 echo "  Atalho:     $DESKTOP_FILE"
-echo "  Associação: $MIME -> $DESKTOP_ID"
+echo "  Associação: $DESKTOP_ID ($MIME_TYPE_LINE)"
 echo
-echo "Abra um EPUB com: leitor-epub /caminho/do/livro.epub"
+echo "Abra um livro com: leitor-epub /caminho/do/livro.epub"
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *)

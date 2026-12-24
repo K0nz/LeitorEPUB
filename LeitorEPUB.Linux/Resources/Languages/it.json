@@ -8,7 +8,7 @@
     "about": "Informazioni",
     "delete_data": "Elimina dati",
     "sleep_timer": "Interrompi dopo",
-    "associate_epub": "Apri EPUB con doppio clic..."
+    "associate_epub": "Apri libri con doppio clic..."
   },
   "settings": {
     "voice": "Voce",
@@ -59,7 +59,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri libro per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.7.0\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.8.0\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",
@@ -134,8 +134,8 @@
     "hint": "Le modifiche valgono per tutti i libri."
   },
   "empty_tagline": "I tuoi libri, ad alta voce.",
-  "association_title": "Apri EPUB con doppio clic",
-  "association_done": "Fatto. Leitor EPUB è associato ai file .epub su questo computer.",
-  "association_needs_default": "Leitor EPUB è stato aggiunto all'elenco delle app che possono aprire file .epub. Se il desktop apre ancora un altro programma con il doppio clic, scegli Leitor EPUB come app predefinita nelle impostazioni di sistema.",
-  "association_error": "Impossibile associare i file .epub."
+  "association_title": "Apri libri con doppio clic",
+  "association_done": "Fatto. Leitor EPUB è associato ai file EPUB, MOBI, AZW3, HTML e Markdown su questo computer.",
+  "association_needs_default": "Leitor EPUB è stato aggiunto all'elenco delle app che possono aprire file EPUB, MOBI, AZW3, HTML e Markdown. Se il desktop apre ancora un altro programma con il doppio clic su uno di questi file, scegli Leitor EPUB come app predefinita nelle impostazioni di sistema.",
+  "association_error": "Impossibile associare i formati di libro supportati."
 }

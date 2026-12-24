@@ -9,6 +9,36 @@ namespace LeitorEPUB.Helpers;
 /// </summary>
 public static class FileDropHelper
 {
+    /// <summary>Extensões de livro aceitas pelo leitor, em minúsculas.</summary>
+    public static readonly IReadOnlyList<string> SupportedExtensions = new[]
+    {
+        ".epub",
+        ".mobi",
+        ".azw3",
+        ".azw",
+        ".prc",
+        ".html",
+        ".htm",
+        ".xhtml",
+        ".xht",
+        ".md",
+        ".markdown"
+    };
+
+    public static bool IsSupportedBookPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+
+        foreach (var extension in SupportedExtensions)
+        {
+            if (path.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
     public static string? GetFirstBookPath(IEnumerable<string>? paths)
     {
         if (paths == null)
@@ -16,23 +46,8 @@ public static class FileDropHelper
 
         foreach (var path in paths)
         {
-            if (string.IsNullOrWhiteSpace(path))
-                continue;
-
-            if (path.EndsWith(".epub", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".mobi", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".azw3", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".azw", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".prc", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".xhtml", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".xht", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".markdown", StringComparison.OrdinalIgnoreCase))
-            {
+            if (IsSupportedBookPath(path))
                 return path;
-            }
         }
 
         return null;

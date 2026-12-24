@@ -8,10 +8,12 @@ namespace LeitorEPUB.Tests;
 public class FileAssociationHelperTests
 {
     [Fact]
-    public void RegisterCore_AtualizaEntradaAntigaDeAbrirCom()
+    public void RegisterCore_AssociaTodosOsFormatosSuportados()
     {
         var root = $@"Software\LeitorEPUB.Tests\{Guid.NewGuid():N}";
         var classes = root + @"\Classes";
+        const string epubProgId = "LeitorEPUB.Epub";
+        const string bookProgId = "LeitorEPUB.Book";
         try
         {
             using (var stale = Registry.CurrentUser.CreateSubKey(
@@ -43,21 +45,35 @@ public class FileAssociationHelperTests
                 Assert.Equal("LeitorEPUB", legacyKey?.GetValue("FriendlyAppName")?.ToString());
             }
 
-            using (var progId = Registry.CurrentUser.OpenSubKey(
-                classes + @"\LeitorEPUB.Epub\shell\open\command"))
+            using (var epubProg = Registry.CurrentUser.OpenSubKey(
+                classes + @"\" + epubProgId + @"\shell\open\command"))
             {
-                Assert.Equal($"\"{executable}\" \"%1\"", progId?.GetValue(null)?.ToString());
+                Assert.Equal($"\"{executable}\" \"%1\"", epubProg?.GetValue(null)?.ToString());
             }
 
-            using (var extension = Registry.CurrentUser.OpenSubKey(classes + @"\.epub"))
+            using (var bookProg = Registry.CurrentUser.OpenSubKey(
+                classes + @"\" + bookProgId + @"\shell\open\command"))
             {
-                Assert.Equal("LeitorEPUB.Epub", extension?.GetValue(null)?.ToString());
+                Assert.Equal($"\"{executable}\" \"%1\"", bookProg?.GetValue(null)?.ToString());
             }
 
-            using (var capabilities = Registry.CurrentUser.OpenSubKey(
-                root + @"\Capabilities\FileAssociations"))
+            using var capabilities = Registry.CurrentUser.OpenSubKey(
+                root + @"\Capabilities\FileAssociations");
+            Assert.NotNull(capabilities);
+
+            Assert.Equal(11, FileDropHelper.SupportedExtensions.Count);
+            foreach (var extension in FileDropHelper.SupportedExtensions)
             {
-                Assert.Equal("LeitorEPUB.Epub", capabilities?.GetValue(".epub")?.ToString());
+                var expectedProgId = extension == ".epub" ? epubProgId : bookProgId;
+
+                using var extensionKey = Registry.CurrentUser.OpenSubKey(classes + @"\" + extension);
+                Assert.NotNull(extensionKey);
+                Assert.Equal(expectedProgId, extensionKey?.GetValue(null)?.ToString());
+
+                using var openWith = extensionKey?.OpenSubKey("OpenWithProgids");
+                Assert.NotNull(openWith?.GetValue(expectedProgId));
+
+                Assert.Equal(expectedProgId, capabilities?.GetValue(extension)?.ToString());
             }
 
             using (var registeredApps = Registry.CurrentUser.OpenSubKey(

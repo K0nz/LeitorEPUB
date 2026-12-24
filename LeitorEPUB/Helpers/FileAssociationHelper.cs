@@ -8,13 +8,15 @@ using Microsoft.Win32;
 namespace LeitorEPUB.Helpers;
 
 /// <summary>
-/// Registra o Leitor EPUB como aplicativo capaz de abrir .epub no perfil do
-/// usuário, sem exigir administrador. O Windows 10/11 pode manter outro
-/// aplicativo como padrão; nesse caso o usuário confirma em Configurações.
+/// Registra o Leitor EPUB como aplicativo capaz de abrir todos os formatos de
+/// livro suportados no perfil do usuário, sem exigir administrador. O Windows
+/// 10/11 pode manter outro aplicativo como padrão; nesse caso o usuário
+/// confirma em Configurações.
 /// </summary>
 public static class FileAssociationHelper
 {
-    private const string ProgId = "LeitorEPUB.Epub";
+    private const string EpubProgId = "LeitorEPUB.Epub";
+    private const string BookProgId = "LeitorEPUB.Book";
     private const string AppName = "LeitorEPUB";
     private const string ClassesRoot = @"Software\Classes";
     private const string RegisteredApplications = @"Software\RegisteredApplications";
@@ -51,10 +53,34 @@ public static class FileAssociationHelper
             try
             {
                 var executable = ExecutablePath;
-                using var command = Registry.CurrentUser.OpenSubKey(
-                    $@"{ClassesRoot}\{ProgId}\shell\open\command");
-                if (!IsCommandFor(command?.GetValue(null)?.ToString(), executable))
+                if (string.IsNullOrWhiteSpace(executable))
                     return false;
+
+                foreach (var progId in new[] { EpubProgId, BookProgId })
+                {
+                    using var command = Registry.CurrentUser.OpenSubKey(
+                        $@"{ClassesRoot}\{progId}\shell\open\command");
+                    if (!IsCommandFor(command?.GetValue(null)?.ToString(), executable))
+                        return false;
+                }
+
+                foreach (var extension in FileDropHelper.SupportedExtensions)
+                {
+                    var progId = ProgIdFor(extension);
+                    using var extensionKey = Registry.CurrentUser.OpenSubKey(
+                        $@"{ClassesRoot}\{extension}");
+                    if (!string.Equals(
+                            extensionKey?.GetValue(null)?.ToString(),
+                            progId,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+
+                    using var openWith = extensionKey?.OpenSubKey("OpenWithProgids");
+                    if (openWith?.GetValue(progId) == null)
+                        return false;
+                }
 
                 // Se o Windows ainda usa a entrada antiga em "Abrir com",
                 // ela também precisa apontar para esta cópia do leitor.
@@ -99,15 +125,8 @@ public static class FileAssociationHelper
             if (string.IsNullOrWhiteSpace(executable))
                 throw new InvalidOperationException("Caminho do aplicativo não encontrado.");
 
-            using (var progId = Registry.CurrentUser.CreateSubKey($@"{classesRoot}\{ProgId}"))
-            {
-                progId.SetValue(null, "Livro digital EPUB");
-                progId.SetValue("FriendlyTypeName", "Livro digital EPUB");
-                using var icon = progId.CreateSubKey("DefaultIcon");
-                icon.SetValue(null, $"\"{executable}\",0");
-                using var command = progId.CreateSubKey(@"shell\open\command");
-                command.SetValue(null, $"\"{executable}\" \"%1\"");
-            }
+            RegisterProgId(classesRoot, EpubProgId, "Livro digital EPUB", executable);
+            RegisterProgId(classesRoot, BookProgId, "Livro digital", executable);
 
             // Versões antigas se registravam em Applications\LeitorEPUB.exe.
             // O Windows pode guardar essa entrada em "Abrir com" e em
@@ -123,21 +142,29 @@ public static class FileAssociationHelper
                 command.SetValue(null, $"\"{executable}\" \"%1\"");
             }
 
-            using (var extension = Registry.CurrentUser.CreateSubKey($@"{classesRoot}\.epub"))
-            {
-                extension.SetValue(null, ProgId);
-                using var openWith = extension.CreateSubKey("OpenWithProgids");
-                openWith.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.Binary);
-            }
-
-            // Também aparece em "Abrir com" e nas Configurações de aplicativos
-            // padrão do Windows, mesmo quando outro leitor já é o padrão.
             using (var capabilities = Registry.CurrentUser.CreateSubKey(capabilitiesRoot))
             {
                 capabilities.SetValue("ApplicationName", AppName);
-                capabilities.SetValue("ApplicationDescription", "Leitor de EPUB em voz alta");
+                capabilities.SetValue("ApplicationDescription", "Leitor de livros em voz alta");
                 using var associations = capabilities.CreateSubKey("FileAssociations");
-                associations.SetValue(".epub", ProgId);
+
+                foreach (var extension in FileDropHelper.SupportedExtensions)
+                {
+                    var progId = ProgIdFor(extension);
+
+                    using (var extensionKey = Registry.CurrentUser.CreateSubKey(
+                        $@"{classesRoot}\{extension}"))
+                    {
+                        // Define o leitor como padrão quando o Windows não tem
+                        // uma escolha protegida e adiciona o leitor como
+                        // candidato em "Abrir com" para todos os formatos.
+                        extensionKey.SetValue(null, progId);
+                        using var openWith = extensionKey.CreateSubKey("OpenWithProgids");
+                        openWith.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.Binary);
+                    }
+
+                    associations.SetValue(extension, progId);
+                }
             }
 
             using (var registered = Registry.CurrentUser.CreateSubKey(registeredApplicationsPath))
@@ -154,23 +181,56 @@ public static class FileAssociationHelper
         }
     }
 
+    private static string ProgIdFor(string extension) =>
+        extension.Equals(".epub", StringComparison.OrdinalIgnoreCase)
+            ? EpubProgId
+            : BookProgId;
+
+    private static void RegisterProgId(
+        string classesRoot,
+        string progIdName,
+        string description,
+        string executable)
+    {
+        using var progId = Registry.CurrentUser.CreateSubKey($@"{classesRoot}\{progIdName}");
+        progId.SetValue(null, description);
+        progId.SetValue("FriendlyTypeName", description);
+        using var icon = progId.CreateSubKey("DefaultIcon");
+        icon.SetValue(null, $"\"{executable}\",0");
+        using var command = progId.CreateSubKey(@"shell\open\command");
+        command.SetValue(null, $"\"{executable}\" \"%1\"");
+    }
+
     private static bool IsCommandFor(string? command, string executable) =>
         !string.IsNullOrWhiteSpace(command) &&
         !string.IsNullOrWhiteSpace(executable) &&
         command.Contains(executable, StringComparison.OrdinalIgnoreCase);
 
-    public static bool IsDefaultForEpub
+    public static bool IsDefaultForAllFormats
     {
         get
         {
             try
             {
-                var associated = GetAssociatedExecutable(".epub");
-                return !string.IsNullOrWhiteSpace(associated) &&
-                       string.Equals(
-                           Path.GetFullPath(associated),
-                           Path.GetFullPath(ExecutablePath),
-                           StringComparison.OrdinalIgnoreCase);
+                var executable = ExecutablePath;
+                if (string.IsNullOrWhiteSpace(executable))
+                    return false;
+
+                var expected = Path.GetFullPath(executable);
+                foreach (var extension in FileDropHelper.SupportedExtensions)
+                {
+                    var associated = GetAssociatedExecutable(extension);
+                    if (string.IsNullOrWhiteSpace(associated) ||
+                        !string.Equals(
+                            Path.GetFullPath(associated),
+                            expected,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             }
             catch
             {

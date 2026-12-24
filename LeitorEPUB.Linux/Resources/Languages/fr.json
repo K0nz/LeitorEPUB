@@ -8,7 +8,7 @@
     "about": "À propos",
     "delete_data": "Supprimer les données",
     "sleep_timer": "Arrêter après",
-    "associate_epub": "Ouvrir un EPUB par double-clic..."
+    "associate_epub": "Ouvrir des livres par double-clic..."
   },
   "settings": {
     "voice": "Voix",
@@ -59,7 +59,7 @@
     "no_book_open": "Aucun livre ouvert. Utilisez Fichier > Ouvrir un livre pour commencer.",
     "save_before_exit": "Voulez-vous enregistrer la progression avant de quitter ?",
     "book_closed": "Livre fermé avec succès.",
-    "about_text": "Lecteur EPUB\n\nVersion 1.7.0\n\nUn lecteur gratuit et open source d'EPUB, MOBI, AZW3 (sans DRM), HTML et Markdown avec synth?se vocale utilisant les voix install?es sous Linux (Piper et Kokoro, ou speech-dispatcher/espeak-ng).\n\nLicence MIT"
+    "about_text": "Lecteur EPUB\n\nVersion 1.8.0\n\nUn lecteur gratuit et open source d'EPUB, MOBI, AZW3 (sans DRM), HTML et Markdown avec synth?se vocale utilisant les voix install?es sous Linux (Piper et Kokoro, ou speech-dispatcher/espeak-ng).\n\nLicence MIT"
   },
   "title": "Lecteur EPUB",
   "cancel": "Annuler",
@@ -134,8 +134,8 @@
     "hint": "Les modifications s'appliquent à tous les livres."
   },
   "empty_tagline": "Vos livres, à voix haute.",
-  "association_title": "Ouvrir un EPUB par double-clic",
-  "association_done": "C'est fait. Leitor EPUB est associé aux fichiers .epub sur cet ordinateur.",
-  "association_needs_default": "Leitor EPUB a été ajouté à la liste des applications capables d'ouvrir des .epub. Si votre bureau ouvre encore un autre programme au double-clic, choisissez Leitor EPUB comme application par défaut dans les paramètres du système.",
-  "association_error": "Impossible d'associer les fichiers .epub."
+  "association_title": "Ouvrir des livres par double-clic",
+  "association_done": "C'est fait. Leitor EPUB est associé aux fichiers EPUB, MOBI, AZW3, HTML et Markdown sur cet ordinateur.",
+  "association_needs_default": "Leitor EPUB a été ajouté à la liste des applications capables d'ouvrir les fichiers EPUB, MOBI, AZW3, HTML et Markdown. Si votre bureau ouvre encore un autre programme au double-clic sur l'un d'eux, choisissez Leitor EPUB comme application par défaut dans les paramètres du système.",
+  "association_error": "Impossible d'associer les formats de livre compatibles."
 }

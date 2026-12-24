@@ -8,7 +8,7 @@
     "about": "बारे में",
     "delete_data": "डेटा हटाएं",
     "sleep_timer": "इसके बाद रोकें",
-    "associate_epub": "डबल-क्लिक से EPUB खोलें..."
+    "associate_epub": "डबल-क्लिक से किताबें खोलें..."
   },
   "settings": {
     "voice": "आवाज़",
@@ -59,7 +59,7 @@
     "no_book_open": "कोई पुस्तक नहीं खुली है। शुरू करने के लिए फ़ाइल > पुस्तक खोलें का उपयोग करें।",
     "save_before_exit": "बाहर निकलने से पहले प्रगति सहेजें?",
     "book_closed": "पुस्तक सफलतापूर्वक बंद की गई।",
-    "about_text": "EPUB रीडर\n\nसंस्करण 1.7.0\n\nWindows ??? ??????? ??????? ?? ????? ???? ???????-??-????? ???? EPUB, MOBI, AZW3 (DRM-?????), HTML ?? Markdown ?? ?? ????? ?? ???? ????? ?????\n\nMIT लाइसेंस"
+    "about_text": "EPUB रीडर\n\nसंस्करण 1.8.0\n\nWindows ??? ??????? ??????? ?? ????? ???? ???????-??-????? ???? EPUB, MOBI, AZW3 (DRM-?????), HTML ?? Markdown ?? ?? ????? ?? ???? ????? ?????\n\nMIT लाइसेंस"
   },
   "title": "EPUB रीडर",
   "cancel": "रद्द करें",
@@ -134,8 +134,8 @@
     "hint": "बदलाव सभी किताबों पर लागू होंगे।"
   },
   "empty_tagline": "आपकी किताबें, आवाज़ में।",
-  "association_title": "डबल-क्लिक से EPUB खोलें",
-  "association_done": "हो गया। इस कंप्यूटर पर Leitor EPUB अब .epub फ़ाइलों से जुड़ा है।",
-  "association_needs_default": "Leitor EPUB को .epub खोल सकने वाले ऐप्स की सूची में जोड़ा गया। अगर डबल-क्लिक पर Windows अब भी कोई दूसरा प्रोग्राम खोलता है, तो सेटिंग्स > डिफ़ॉल्ट ऐप्स में Leitor EPUB को डिफ़ॉल्ट ऐप चुनें।",
-  "association_error": ".epub फ़ाइलों को जोड़ा नहीं जा सका।"
+  "association_title": "डबल-क्लिक से किताबें खोलें",
+  "association_done": "हो गया। इस कंप्यूटर पर Leitor EPUB अब EPUB, MOBI, AZW3, HTML और Markdown फ़ाइलों से जुड़ा है।",
+  "association_needs_default": "Leitor EPUB को EPUB, MOBI, AZW3, HTML और Markdown फ़ाइलें खोल सकने वाले ऐप्स की सूची में जोड़ा गया। अगर इनमें से किसी पर डबल-क्लिक करने पर Windows अब भी कोई दूसरा प्रोग्राम खोलता है, तो सेटिंग्स > डिफ़ॉल्ट ऐप्स में Leitor EPUB को डिफ़ॉल्ट ऐप चुनें।",
+  "association_error": "समर्थित पुस्तक प्रारूपों को जोड़ा नहीं जा सका।"
 }

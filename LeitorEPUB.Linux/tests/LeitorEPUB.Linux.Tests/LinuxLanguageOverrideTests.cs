@@ -61,6 +61,8 @@ public class LinuxLanguageOverrideTests
             Assert.DoesNotContain("Windows", selectFailed, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Windows", restoreFailed, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Windows", association, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("MOBI", association, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Markdown", association, StringComparison.OrdinalIgnoreCase);
 
             // Deve manter os marcadores usados por string.Format.
             Assert.Contains("{0}", selectFailed);

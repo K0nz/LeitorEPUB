@@ -55,6 +55,24 @@ public class FileDropHelperTests
     }
 
     [Fact]
+    public void SupportedExtensions_MatchesEverySupportedBookFormat()
+    {
+        Assert.Equal(
+            new[]
+            {
+                ".epub", ".mobi", ".azw3", ".azw", ".prc",
+                ".html", ".htm", ".xhtml", ".xht", ".md", ".markdown"
+            },
+            FileDropHelper.SupportedExtensions);
+
+        foreach (var extension in FileDropHelper.SupportedExtensions)
+        {
+            var path = @"C:\livros\LIVRO" + extension.ToUpperInvariant();
+            Assert.Equal(path, FileDropHelper.GetFirstBookPath(new[] { path }));
+        }
+    }
+
+    [Fact]
     public void ReturnsTheFirstBookWhenEpubHtmlAndMarkdownAreMixed()
     {
         var result = FileDropHelper.GetFirstBookPath(

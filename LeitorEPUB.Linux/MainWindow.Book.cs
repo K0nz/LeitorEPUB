@@ -92,13 +92,13 @@ public partial class MainWindow
             return;
         }
 
-        var message = FileAssociationHelper.IsDefaultForEpub
+        var message = FileAssociationHelper.IsDefaultForAllFormats
             ? _lang.T("association_done")
             : _lang.T("association_needs_default");
 
         await MessageDialog.ShowAsync(this, message, _lang.T("association_title"));
 
-        if (!FileAssociationHelper.IsDefaultForEpub)
+        if (!FileAssociationHelper.IsDefaultForAllFormats)
             FileAssociationHelper.OpenDefaultAppsSettings();
     }
 

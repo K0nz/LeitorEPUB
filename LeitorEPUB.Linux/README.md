@@ -26,8 +26,9 @@ A versão Windows (WPF) continua intacta em `../LeitorEPUB`.
   `.xhtml`, `.xht`, `.md` e `.markdown`, abrir por linha de comando e instância
   única: um segundo lançamento com um arquivo entrega o caminho à janela já
   aberta.
-- Associação com arquivos `.epub` por entrada `.desktop` e `xdg-mime`, instalada
-  no perfil do usuário, sem administrador.
+- Associação com arquivos `.epub`, `.mobi`, `.azw3`, `.azw`, `.prc`, `.html`, `.htm`,
+  `.xhtml`, `.xht`, `.md` e `.markdown` por entrada `.desktop` e `xdg-mime`,
+  instalada no perfil do usuário, sem administrador.
 
 Preferências, progresso e marcadores ficam em `~/.local/share/LeitorEPUB`,
 separados dos dados da versão Windows.
@@ -122,8 +123,8 @@ cópia de validação e confere se as 12 traduções Linux foram parar na saída
 
 O `instalar.sh` copia o aplicativo para `~/.local/share/leitor-epub`, cria o
 comando `leitor-epub` em `~/.local/bin`, instala o ícone e o atalho
-`leitor-epub.desktop` e registra o aplicativo como padrão para
-`application/epub+zip`. Para remover:
+`leitor-epub.desktop` e registra o aplicativo como padrão para os tipos MIME de
+EPUB, MOBI/AZW3, HTML e Markdown. Para remover:
 
 ```bash
 ~/.local/share/leitor-epub/instalar.sh --uninstall

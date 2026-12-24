@@ -2,19 +2,30 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace LeitorEPUB.Helpers;
 
 /// <summary>
-/// Registro do .epub no Linux: cria/atualiza a entrada .desktop em
-/// ~/.local/share/applications, instala o ícone e pede ao xdg-mime para ser o
-/// aplicativo padrão. Tudo no perfil do usuário, sem administrador.
+/// Registro dos formatos de livro suportados no Linux: cria/atualiza a entrada
+/// .desktop em ~/.local/share/applications, instala o ícone e pede ao xdg-mime
+/// para ser o aplicativo padrão. Tudo no perfil do usuário, sem administrador.
 /// </summary>
 public static class FileAssociationHelper
 {
     public const string DesktopId = "leitor-epub.desktop";
-    public const string MimeType = "application/epub+zip";
+
+    /// <summary>Tipos MIME usados pelos formatos de livro aceitos pelo leitor.</summary>
+    public static readonly IReadOnlyList<string> MimeTypes = new[]
+    {
+        "application/epub+zip",
+        "application/x-mobipocket-ebook",
+        "application/vnd.amazon.mobi8-ebook",
+        "text/html",
+        "application/xhtml+xml",
+        "text/markdown"
+    };
 
     public static string DesktopEntryDirectory =>
         Path.Combine(GetDataHome(), "applications");
@@ -53,18 +64,18 @@ public static class FileAssociationHelper
             "Type=Application",
             "Version=1.0",
             "Name=Leitor EPUB",
-            "Comment=Leitor de EPUB com leitura em voz alta",
+            "Comment=Leitor de livros em voz alta",
             $"Exec={execCommand} %U",
             $"Icon={iconName}",
             "Terminal=false",
             "Categories=Office;Viewer;",
-            $"MimeType={MimeType};",
+            $"MimeType={string.Join(";", MimeTypes)};",
             "StartupNotify=true",
             "StartupWMClass=LeitorEPUB",
             "Actions=open;",
             "",
             "[Desktop Action open]",
-            "Name=Abrir EPUB",
+            "Name=Abrir livro",
             $"Exec={execCommand} %f",
             ""
         });
@@ -111,9 +122,11 @@ public static class FileAssociationHelper
             TryInstallIcon();
             RunQuiet("update-desktop-database", DesktopEntryDirectory);
 
-            // Registra como candidato e tenta definir como padrão no perfil.
-            TrySetDefaultViaMimeApps();
-            RunQuiet("xdg-mime", "default", DesktopId, MimeType);
+            // Registra como candidato e tenta definir como padrão no perfil
+            // para todos os tipos MIME dos formatos suportados.
+            TrySetDefaultsViaMimeApps();
+            foreach (var mimeType in MimeTypes)
+                RunQuiet("xdg-mime", "default", DesktopId, mimeType);
 
             return true;
         }
@@ -124,31 +137,87 @@ public static class FileAssociationHelper
         }
     }
 
-    public static bool IsDefaultForEpub
+    public static bool IsDefaultForAllFormats
     {
         get
         {
             try
             {
-                var fromXdg = RunCapture("xdg-mime", "query", "default", MimeType).Trim();
-                if (!string.IsNullOrEmpty(fromXdg))
-                    return fromXdg.Contains(DesktopId, StringComparison.OrdinalIgnoreCase);
-
-                var mimeapps = Path.Combine(GetConfigHome(), "mimeapps.list");
-                if (File.Exists(mimeapps) &&
-                    File.ReadAllText(mimeapps).Contains(DesktopId, StringComparison.OrdinalIgnoreCase))
+                foreach (var mimeType in MimeTypes)
                 {
-                    return true;
+                    if (!IsDefaultForMimeType(mimeType))
+                        return false;
                 }
-            }
-            catch { }
 
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+
+    private static bool IsDefaultForMimeType(string mimeType)
+    {
+        try
+        {
+            var fromXdg = RunCapture("xdg-mime", "query", "default", mimeType).Trim();
+            if (!string.IsNullOrEmpty(fromXdg))
+                return fromXdg.Contains(DesktopId, StringComparison.OrdinalIgnoreCase);
+
+            return IsDefaultInMimeApps(mimeType);
+        }
+        catch
+        {
             return false;
         }
     }
 
-    /// <summary>Em ambientes sem xdg-mime, garante a associação em mimeapps.list.</summary>
-    private static void TrySetDefaultViaMimeApps()
+    private static bool IsDefaultInMimeApps(string mimeType)
+    {
+        var path = Path.Combine(GetConfigHome(), "mimeapps.list");
+        if (!File.Exists(path))
+            return false;
+
+        var inDefaults = false;
+        foreach (var rawLine in File.ReadLines(path))
+        {
+            var line = rawLine.Trim();
+            if (line.StartsWith("["))
+            {
+                inDefaults = line.Equals("[Default Applications]", StringComparison.OrdinalIgnoreCase);
+                continue;
+            }
+
+            if (!inDefaults)
+                continue;
+
+            var separator = line.IndexOf('=');
+            if (separator <= 0)
+                continue;
+
+            if (!line[..separator].Trim().Equals(mimeType, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var firstEntry = line[(separator + 1)..].Split(
+                ';',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .FirstOrDefault();
+            return string.Equals(firstEntry, DesktopId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return false;
+    }
+
+    /// <summary>Em ambientes sem xdg-mime, garante as associações em mimeapps.list.</summary>
+    private static void TrySetDefaultsViaMimeApps()
+    {
+        foreach (var mimeType in MimeTypes)
+            TrySetDefaultViaMimeApps(mimeType);
+    }
+
+    private static void TrySetDefaultViaMimeApps(string mimeType)
     {
         try
         {
@@ -158,12 +227,13 @@ public static class FileAssociationHelper
             var lines = File.Exists(path) ? new List<string>(File.ReadAllLines(path)) : new List<string>();
             var section = "[Default Applications]";
             var sectionIndex = lines.FindIndex(l => l.Trim().Equals(section, StringComparison.OrdinalIgnoreCase));
+
             if (sectionIndex < 0)
             {
                 if (lines.Count > 0 && lines[^1].Trim().Length > 0)
                     lines.Add(string.Empty);
                 lines.Add(section);
-                lines.Add($"{MimeType}={DesktopId}");
+                lines.Add($"{mimeType}={DesktopId};");
             }
             else
             {
@@ -175,20 +245,21 @@ public static class FileAssociationHelper
                 var replaced = false;
                 for (var i = insertAt; i < end; i++)
                 {
-                    if (lines[i].TrimStart().StartsWith(MimeType + "=", StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (!lines[i].Contains(DesktopId, StringComparison.OrdinalIgnoreCase))
-                        {
-                            var existing = lines[i].Split('=', 2)[1].Trim();
-                            lines[i] = $"{MimeType}={DesktopId};{existing.TrimEnd(';')};".Replace(";;", ";");
-                        }
-                        replaced = true;
-                        break;
-                    }
+                    if (!lines[i].TrimStart().StartsWith(mimeType + "=", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    var existing = lines[i].Split('=', 2)[1];
+                    var entries = existing
+                        .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Where(entry => !entry.Equals(DesktopId, StringComparison.OrdinalIgnoreCase))
+                        .Prepend(DesktopId);
+                    lines[i] = $"{mimeType}={string.Join(";", entries)};";
+                    replaced = true;
+                    break;
                 }
 
                 if (!replaced)
-                    lines.Insert(insertAt, $"{MimeType}={DesktopId}");
+                    lines.Insert(insertAt, $"{mimeType}={DesktopId};");
             }
 
             File.WriteAllLines(path, lines, new UTF8Encoding(false));
@@ -246,7 +317,9 @@ public static class FileAssociationHelper
         // No GNOME, "gio mime" abre o seletor de aplicativos padrão para o tipo.
         try
         {
-            RunQuiet("gio", "mime", MimeType);
+            var mimeType = MimeTypes.FirstOrDefault(m => !IsDefaultForMimeType(m))
+                           ?? MimeTypes[0];
+            RunQuiet("gio", "mime", mimeType);
         }
         catch { }
     }

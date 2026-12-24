@@ -302,7 +302,7 @@ public partial class MainWindow : Window
     {
         // Arquivo
         MenuOpen = MenuItemFor("Abrir livro", () => _ = OpenEpubWithDialogAsync(), new KeyGesture(Key.O, KeyModifiers.Control));
-        MenuAssociateEpub = MenuItemFor("Abrir EPUB com duplo clique...", () => _ = AssociateEpubAsync());
+        MenuAssociateEpub = MenuItemFor("Abrir livros com duplo clique...", () => _ = AssociateEpubAsync());
         MenuCloseEpub = MenuItemFor("Fechar livro", CloseCurrentBook, new KeyGesture(Key.W, KeyModifiers.Control));
         MenuCloseEpub.IsEnabled = false;
         MenuDelete = MenuItemFor("Apagar Dados", () => _ = DeleteDataAsync());

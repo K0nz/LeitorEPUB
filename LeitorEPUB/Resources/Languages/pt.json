@@ -8,7 +8,7 @@
     "about": "Sobre",
     "delete_data": "Apagar Dados",
     "sleep_timer": "Parar depois de",
-    "associate_epub": "Abrir EPUB com duplo clique..."
+    "associate_epub": "Abrir livros com duplo clique..."
   },
   "settings": {
     "voice": "Voz",
@@ -59,7 +59,7 @@
     "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir livro para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-    "about_text": "Leitor EPUB\n\nVersão 1.7.0\n\nUm leitor gratuito e de c?digo aberto de EPUB, MOBI, AZW3 (sem DRM), HTML e Markdown com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB\n\nVersão 1.8.0\n\nUm leitor gratuito e de c?digo aberto de EPUB, MOBI, AZW3 (sem DRM), HTML e Markdown com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
   },
   "title": "Leitor EPUB",
   "cancel": "Cancelar",
@@ -134,8 +134,8 @@
     "hint": "As mudanças valem para todos os livros."
   },
   "empty_tagline": "Seus livros, em voz alta.",
-  "association_title": "Abrir EPUB com duplo clique",
-  "association_done": "Pronto. O Leitor EPUB está associado aos arquivos .epub neste computador.",
-  "association_needs_default": "O Leitor EPUB foi adicionado à lista de aplicativos para abrir .epub. Se o Windows ainda abrir outro programa ao dar duplo clique, escolha Leitor EPUB como aplicativo padrão em Configurações > Aplicativos padrão.",
-  "association_error": "Não foi possível associar os arquivos .epub."
+  "association_title": "Abrir livros com duplo clique",
+  "association_done": "Pronto. O Leitor EPUB está associado aos arquivos EPUB, MOBI, AZW3, HTML e Markdown neste computador.",
+  "association_needs_default": "O Leitor EPUB foi adicionado à lista de aplicativos para abrir arquivos EPUB, MOBI, AZW3, HTML e Markdown. Se o Windows ainda abrir outro programa ao dar duplo clique em um deles, escolha Leitor EPUB como aplicativo padrão em Configurações > Aplicativos padrão.",
+  "association_error": "Não foi possível associar os formatos de livro compatíveis."
 }

@@ -31,8 +31,9 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Associa .epub ao executável atual no perfil do usuário. Não exige
-    /// administrador e não substitui silenciosamente a escolha do Windows.
+    /// Associa todos os formatos de livro suportados ao executável atual no
+    /// perfil do usuário. Não exige administrador e não substitui
+    /// silenciosamente a escolha do Windows.
     /// </summary>
     private void AssociateEpub_Click(object sender, RoutedEventArgs e)
     {
@@ -46,7 +47,7 @@ public partial class MainWindow
             return;
         }
 
-        var message = FileAssociationHelper.IsDefaultForEpub
+        var message = FileAssociationHelper.IsDefaultForAllFormats
             ? _lang.T("association_done")
             : _lang.T("association_needs_default");
 
@@ -56,7 +57,7 @@ public partial class MainWindow
             MessageBoxButton.OK,
             MessageBoxImage.Information);
 
-        if (!FileAssociationHelper.IsDefaultForEpub)
+        if (!FileAssociationHelper.IsDefaultForAllFormats)
             FileAssociationHelper.OpenDefaultAppsSettings();
     }
 

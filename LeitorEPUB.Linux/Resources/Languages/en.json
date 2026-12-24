@@ -8,7 +8,7 @@
     "about": "About",
     "delete_data": "Delete Data",
     "sleep_timer": "Stop after",
-    "associate_epub": "Open EPUB with a double-click..."
+    "associate_epub": "Open books with a double-click..."
   },
   "settings": {
     "voice": "Voice",
@@ -59,7 +59,7 @@
     "no_book_open": "No book open. Use File > Open book to start.",
     "save_before_exit": "Save reading progress before exiting?",
     "book_closed": "Book closed successfully.",
-    "about_text": "EPUB Reader\n\nVersion 1.7.0\n\nA free and open source EPUB, MOBI, AZW3 (DRM-free), HTML and Markdown reader with text-to-speech using the voices installed on Linux (Piper and Kokoro, or speech-dispatcher/espeak-ng).\n\nMIT License"
+    "about_text": "EPUB Reader\n\nVersion 1.8.0\n\nA free and open source EPUB, MOBI, AZW3 (DRM-free), HTML and Markdown reader with text-to-speech using the voices installed on Linux (Piper and Kokoro, or speech-dispatcher/espeak-ng).\n\nMIT License"
   },
   "title": "EPUB Reader",
   "cancel": "Cancel",
@@ -134,8 +134,8 @@
     "hint": "Changes apply to all books."
   },
   "empty_tagline": "Your books, out loud.",
-  "association_title": "Open EPUB with a double-click",
-  "association_done": "Done. Leitor EPUB is now associated with .epub files on this computer.",
-  "association_needs_default": "Leitor EPUB was added to the list of apps that can open .epub files. If your desktop still opens another program when you double-click, choose Leitor EPUB as the default app in your system settings.",
-  "association_error": "Could not associate .epub files."
+  "association_title": "Open books with a double-click",
+  "association_done": "Done. Leitor EPUB is now associated with EPUB, MOBI, AZW3, HTML and Markdown files on this computer.",
+  "association_needs_default": "Leitor EPUB was added to the list of apps that can open EPUB, MOBI, AZW3, HTML and Markdown files. If your desktop still opens another program when you double-click one of them, choose Leitor EPUB as the default app in your system settings.",
+  "association_error": "Could not associate the supported book formats."
 }

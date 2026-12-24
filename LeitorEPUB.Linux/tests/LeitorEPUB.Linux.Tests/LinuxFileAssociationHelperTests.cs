@@ -6,19 +6,32 @@ namespace LeitorEPUB.Tests;
 public class LinuxFileAssociationHelperTests
 {
     [Fact]
-    public void BuildDesktopEntry_CreatesLauncherWithEpubMimeTypeAndExec()
+    public void BuildDesktopEntry_CreatesLauncherWithAllBookMimeTypesAndExec()
     {
         var entry = FileAssociationHelper.BuildDesktopEntry("\"/opt/Leitor EPUB/LeitorEPUB\"");
 
         Assert.Contains("[Desktop Entry]", entry);
         Assert.Contains("Type=Application", entry);
         Assert.Contains("Exec=\"/opt/Leitor EPUB/LeitorEPUB\" %U", entry);
-        Assert.Contains("MimeType=application/epub+zip;", entry);
+        Assert.Equal(
+            new[]
+            {
+                "application/epub+zip",
+                "application/x-mobipocket-ebook",
+                "application/vnd.amazon.mobi8-ebook",
+                "text/html",
+                "application/xhtml+xml",
+                "text/markdown"
+            },
+            FileAssociationHelper.MimeTypes);
+        Assert.Contains(
+            "MimeType=application/epub+zip;application/x-mobipocket-ebook;" +
+            "application/vnd.amazon.mobi8-ebook;text/html;application/xhtml+xml;text/markdown;",
+            entry);
         Assert.Contains("Terminal=false", entry);
         Assert.Contains("Icon=leitor-epub", entry);
         Assert.Contains("[Desktop Action open]", entry);
         Assert.Contains("Exec=\"/opt/Leitor EPUB/LeitorEPUB\" %f", entry);
-        Assert.Equal(FileAssociationHelper.MimeType, "application/epub+zip");
     }
 
     [Theory]
@@ -46,7 +59,7 @@ public class LinuxFileAssociationHelperTests
     }
 
     [Fact]
-    public void Register_WritesDesktopEntryAndMimeAppsInUserDirectories()
+    public void Register_WritesDesktopEntryAndMimeAppsForAllSupportedTypes()
     {
         var root = Path.Combine(Path.GetTempPath(), "leitor-epub-assoc-" + Guid.NewGuid().ToString("N"));
         var oldData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
@@ -64,13 +77,17 @@ public class LinuxFileAssociationHelperTests
             var desktopPath = Path.Combine(root, "data", "applications", FileAssociationHelper.DesktopId);
             Assert.True(File.Exists(desktopPath));
             var entry = File.ReadAllText(desktopPath, Encoding.UTF8);
-            Assert.Contains("MimeType=application/epub+zip;", entry);
+            foreach (var mimeType in FileAssociationHelper.MimeTypes)
+                Assert.Contains(mimeType + ";", entry);
             Assert.Contains("Leitor EPUB", entry);
 
             var mimeApps = Path.Combine(root, "config", "mimeapps.list");
             Assert.True(File.Exists(mimeApps));
             var contents = File.ReadAllText(mimeApps, Encoding.UTF8);
-            Assert.Contains("application/epub+zip=" + FileAssociationHelper.DesktopId, contents);
+            foreach (var mimeType in FileAssociationHelper.MimeTypes)
+                Assert.Contains(mimeType + "=" + FileAssociationHelper.DesktopId, contents);
+
+            Assert.True(FileAssociationHelper.IsDefaultForAllFormats);
         }
         finally
         {
