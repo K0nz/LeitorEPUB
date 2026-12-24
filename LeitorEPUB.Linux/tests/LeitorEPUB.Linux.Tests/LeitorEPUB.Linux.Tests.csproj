@@ -22,7 +22,7 @@
   <!-- Testes portáveis compartilhados com a versão Windows. -->
   <ItemGroup>
     <Compile Include="..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\*.cs"
-             Exclude="..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\FileAssociationHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\ShortcutHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\WindowPlacementHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\NeuralTtsClientTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\NeuralVoicesTests.cs"
+             Exclude="..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\DialogResourceTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\FileAssociationHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\ShortcutHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\WindowPlacementHelperTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\NeuralTtsClientTests.cs;..\..\..\LeitorEPUB\tests\LeitorEPUB.Tests\NeuralVoicesTests.cs"
              Link="Shared\%(Filename)%(Extension)" />
   </ItemGroup>
 

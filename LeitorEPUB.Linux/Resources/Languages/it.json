@@ -59,7 +59,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri libro per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.8.1\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.8.2\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",

@@ -59,7 +59,7 @@
     "no_book_open": "Nenhum livro aberto. Use Arquivo > Abrir livro para começar.",
     "save_before_exit": "Deseja salvar o progresso antes de sair?",
     "book_closed": "Livro fechado com sucesso.",
-    "about_text": "Leitor EPUB\n\nVersão 1.8.1\n\nUm leitor gratuito e de c?digo aberto de EPUB, MOBI, AZW3 (sem DRM), HTML e Markdown com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
+    "about_text": "Leitor EPUB\n\nVersão 1.8.2\n\nUm leitor gratuito e de c?digo aberto de EPUB, MOBI, AZW3 (sem DRM), HTML e Markdown com recursos de texto para fala usando vozes instaladas no Windows.\n\nLicença MIT"
   },
   "title": "Leitor EPUB",
   "cancel": "Cancelar",
