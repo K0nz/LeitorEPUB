@@ -2,7 +2,7 @@
 # Instala o Leitor EPUB no perfil do usuário (~/.local), sem sudo:
 #   - copia o aplicativo publicado para ~/.local/share/leitor-epub
 #   - cria o comando "leitor-epub" em ~/.local/bin
-#   - instala ícone, atalho no menu e associação com os formatos de livro suportados
+#   - instala ícone, atalho no menu e associação com os formatos de livro associáveis
 #
 # Uso:
 #   ./instalar.sh              instala (ou atualiza)
@@ -14,9 +14,11 @@ MIMES=(
   "application/epub+zip"
   "application/x-mobipocket-ebook"
   "application/vnd.amazon.mobi8-ebook"
+  "text/markdown"
+)
+LEGACY_HTML_MIMES=(
   "text/html"
   "application/xhtml+xml"
-  "text/markdown"
 )
 MIME_TYPE_LINE=""
 for mime in "${MIMES[@]}"; do
@@ -76,7 +78,7 @@ END {
 }
 AWK
 
-read -r -d '' REMOVE_MIMEAPPS_AWK <<'AWK' || true
+read -r -d '' STRIP_MIMEAPPS_AWK <<'AWK' || true
 BEGIN { in_def = 0 }
 /^[[:space:]]*\[/ {
   line = $0
@@ -85,9 +87,19 @@ BEGIN { in_def = 0 }
   print
   next
 }
-in_def && (index($0, mime "=") == 1) {
+in_def && index($0, mime "=") == 1 {
   value = substr($0, length(mime) + 2)
-  if (value == "" || value == entry || index(value, entry) == 1) next
+  n = split(value, parts, ";")
+  out = ""
+  for (i = 1; i <= n; i++) {
+    p = parts[i]
+    gsub(/^[[:space:]]+|[[:space:]]+$/, "", p)
+    if (p == "" || p == target) continue
+    out = out p ";"
+  }
+  if (out == "") next
+  print mime "=" out
+  next
 }
 { print }
 AWK
@@ -110,9 +122,23 @@ update_mimeapps() {
 remove_from_mimeapps() {
   [[ -f "$MIMEAPPS" ]] || return 0
   local mime tmp
-  for mime in "${MIMES[@]}"; do
+  for mime in "${MIMES[@]}" "${LEGACY_HTML_MIMES[@]}"; do
     tmp="$(mktemp)"
-    awk -v mime="$mime" -v entry="$DESKTOP_ID;" "$REMOVE_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
+    awk -v mime="$mime" -v target="$DESKTOP_ID" "$STRIP_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
+    mv "$tmp" "$MIMEAPPS"
+  done
+  chmod 644 "$MIMEAPPS"
+  rm -f "$MIMEAPPS.new"
+}
+
+# Remove somente associações de HTML deixadas pela versão 1.8.0, sem mexer
+# nos demais aplicativos nem nos padrões de .txt e de outros tipos.
+cleanup_legacy_html_mimeapps() {
+  [[ -f "$MIMEAPPS" ]] || return 0
+  local mime tmp
+  for mime in "${LEGACY_HTML_MIMES[@]}"; do
+    tmp="$(mktemp)"
+    awk -v mime="$mime" -v target="$DESKTOP_ID" "$STRIP_MIMEAPPS_AWK" "$MIMEAPPS" > "$tmp"
     mv "$tmp" "$MIMEAPPS"
   done
   chmod 644 "$MIMEAPPS"
@@ -202,7 +228,7 @@ if [[ -n "$ICON_SOURCE" ]]; then
   cp "$ICON_SOURCE" "$ICON_FILE"
 fi
 
-# Entrada no menu de aplicativos, com %U para receber arquivos dos formatos suportados.
+# Entrada no menu de aplicativos, com %U para receber arquivos dos formatos associáveis.
 EXEC_LAUNCHER="$(quote_value "$LAUNCHER")"
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
@@ -220,13 +246,15 @@ StartupWMClass=LeitorEPUB
 EOF
 chmod 644 "$DESKTOP_FILE"
 
-# Associação dos formatos suportados como padrão do usuário.
+# Associação dos formatos de livro como padrão do usuário. HTML e .txt mantêm
+# o aplicativo padrão do sistema.
 if command -v xdg-mime >/dev/null 2>&1; then
   for mime in "${MIMES[@]}"; do
     xdg-mime default "$DESKTOP_ID" "$mime" >/dev/null 2>&1 || true
   done
 fi
 update_mimeapps
+cleanup_legacy_html_mimeapps
 rm -f "$MIMEAPPS.new"
 
 run_if_available update-desktop-database "$APPS_DIR"

@@ -73,6 +73,22 @@ public class FileDropHelperTests
     }
 
     [Fact]
+    public void AssociatedExtensions_OnlyMatchesBookFormats()
+    {
+        Assert.Equal(
+            new[] { ".epub", ".mobi", ".azw3", ".azw", ".prc", ".md", ".markdown" },
+            FileDropHelper.AssociatedExtensions);
+
+        foreach (var extension in FileDropHelper.SupportedExtensions)
+        {
+            var isHtml = extension is ".html" or ".htm" or ".xhtml" or ".xht";
+            Assert.Equal(!isHtml, FileDropHelper.AssociatedExtensions.Contains(extension));
+        }
+
+        Assert.DoesNotContain(".txt", FileDropHelper.AssociatedExtensions);
+    }
+
+    [Fact]
     public void ReturnsTheFirstBookWhenEpubHtmlAndMarkdownAreMixed()
     {
         var result = FileDropHelper.GetFirstBookPath(

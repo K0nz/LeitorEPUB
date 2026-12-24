@@ -8,7 +8,7 @@ namespace LeitorEPUB.Tests;
 public class FileAssociationHelperTests
 {
     [Fact]
-    public void RegisterCore_AssociaTodosOsFormatosSuportados()
+    public void RegisterCore_AssociaApenasFormatosDeLivro()
     {
         var root = $@"Software\LeitorEPUB.Tests\{Guid.NewGuid():N}";
         var classes = root + @"\Classes";
@@ -62,7 +62,11 @@ public class FileAssociationHelperTests
             Assert.NotNull(capabilities);
 
             Assert.Equal(11, FileDropHelper.SupportedExtensions.Count);
-            foreach (var extension in FileDropHelper.SupportedExtensions)
+            Assert.Equal(
+                new[] { ".epub", ".mobi", ".azw3", ".azw", ".prc", ".md", ".markdown" },
+                FileDropHelper.AssociatedExtensions);
+
+            foreach (var extension in FileDropHelper.AssociatedExtensions)
             {
                 var expectedProgId = extension == ".epub" ? epubProgId : bookProgId;
 
@@ -76,11 +80,134 @@ public class FileAssociationHelperTests
                 Assert.Equal(expectedProgId, capabilities?.GetValue(extension)?.ToString());
             }
 
+            foreach (var extension in new[] { ".html", ".htm", ".xhtml", ".xht", ".txt" })
+            {
+                using var extensionKey = Registry.CurrentUser.OpenSubKey(classes + @"\" + extension);
+                Assert.Null(extensionKey);
+                Assert.Null(capabilities?.GetValue(extension));
+            }
+
             using (var registeredApps = Registry.CurrentUser.OpenSubKey(
                 root + @"\RegisteredApplications"))
             {
                 Assert.Equal(root + @"\Capabilities", registeredApps?.GetValue("LeitorEPUB")?.ToString());
             }
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(root, throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
+    public void RegisterCore_RemoveHtmlLegadoDoLeitorSemAlterarOutrosPadroes()
+    {
+        var root = $@"Software\LeitorEPUB.Tests\{Guid.NewGuid():N}";
+        var classes = root + @"\Classes";
+        const string bookProgId = "LeitorEPUB.Book";
+        try
+        {
+            using (var html = Registry.CurrentUser.CreateSubKey(classes + @"\.html"))
+            {
+                html.SetValue(null, "ChromeHTML");
+                using var openWith = html.CreateSubKey("OpenWithProgids");
+                openWith.SetValue("ChromeHTML", Array.Empty<byte>(), RegistryValueKind.Binary);
+                openWith.SetValue(bookProgId, Array.Empty<byte>(), RegistryValueKind.Binary);
+            }
+
+            using (var htm = Registry.CurrentUser.CreateSubKey(classes + @"\.htm"))
+            {
+                htm.SetValue(null, bookProgId);
+                using var openWith = htm.CreateSubKey("OpenWithProgids");
+                openWith.SetValue(bookProgId, Array.Empty<byte>(), RegistryValueKind.Binary);
+            }
+
+            using (var xhtml = Registry.CurrentUser.CreateSubKey(classes + @"\.xhtml"))
+            {
+                xhtml.SetValue(null, bookProgId);
+                using var openWith = xhtml.CreateSubKey("OpenWithProgids");
+                openWith.SetValue("Outro.Xhtml", Array.Empty<byte>(), RegistryValueKind.Binary);
+                openWith.SetValue(bookProgId, Array.Empty<byte>(), RegistryValueKind.Binary);
+            }
+
+            using (var xht = Registry.CurrentUser.CreateSubKey(classes + @"\.xht"))
+            {
+                xht.SetValue(null, "Outro.Xht");
+                using var openWith = xht.CreateSubKey("OpenWithProgids");
+                openWith.SetValue(bookProgId, Array.Empty<byte>(), RegistryValueKind.Binary);
+            }
+
+            using (var txt = Registry.CurrentUser.CreateSubKey(classes + @"\.txt"))
+            {
+                txt.SetValue(null, "txtfile");
+                using var openWith = txt.CreateSubKey("OpenWithProgids");
+                openWith.SetValue("txtfile", Array.Empty<byte>(), RegistryValueKind.Binary);
+            }
+
+            using (var capabilities = Registry.CurrentUser.CreateSubKey(
+                root + @"\Capabilities\FileAssociations"))
+            {
+                capabilities.SetValue(".html", bookProgId);
+                capabilities.SetValue(".htm", bookProgId);
+                capabilities.SetValue(".xhtml", bookProgId);
+                capabilities.SetValue(".xht", "Outro.Xht");
+            }
+
+            var registered = FileAssociationHelper.RegisterCore(
+                @"C:\Apps\LeitorEPUB.exe",
+                classes,
+                root + @"\Capabilities",
+                root + @"\RegisteredApplications",
+                out var error);
+
+            Assert.True(registered, error);
+            Assert.Null(error);
+
+            using (var html = Registry.CurrentUser.OpenSubKey(classes + @"\.html"))
+            {
+                Assert.Equal("ChromeHTML", html?.GetValue(null)?.ToString());
+                using var openWith = html?.OpenSubKey("OpenWithProgids");
+                Assert.NotNull(openWith?.GetValue("ChromeHTML"));
+                Assert.Null(openWith?.GetValue(bookProgId));
+            }
+
+            using (var htm = Registry.CurrentUser.OpenSubKey(classes + @"\.htm"))
+            {
+                Assert.Null(htm?.GetValue(null));
+                Assert.Null(htm?.OpenSubKey("OpenWithProgids"));
+            }
+
+            using (var xhtml = Registry.CurrentUser.OpenSubKey(classes + @"\.xhtml"))
+            {
+                Assert.Null(xhtml?.GetValue(null));
+                using var openWith = xhtml?.OpenSubKey("OpenWithProgids");
+                Assert.NotNull(openWith?.GetValue("Outro.Xhtml"));
+                Assert.Null(openWith?.GetValue(bookProgId));
+            }
+
+            using (var xht = Registry.CurrentUser.OpenSubKey(classes + @"\.xht"))
+            {
+                Assert.Equal("Outro.Xht", xht?.GetValue(null)?.ToString());
+                using var openWith = xht?.OpenSubKey("OpenWithProgids");
+                Assert.Null(openWith?.GetValue(bookProgId));
+            }
+
+            using (var txt = Registry.CurrentUser.OpenSubKey(classes + @"\.txt"))
+            {
+                Assert.Equal("txtfile", txt?.GetValue(null)?.ToString());
+                using var openWith = txt?.OpenSubKey("OpenWithProgids");
+                Assert.NotNull(openWith?.GetValue("txtfile"));
+                Assert.Null(openWith?.GetValue(bookProgId));
+            }
+
+            using var associations = Registry.CurrentUser.OpenSubKey(
+                root + @"\Capabilities\FileAssociations");
+            Assert.NotNull(associations);
+            Assert.Null(associations?.GetValue(".html"));
+            Assert.Null(associations?.GetValue(".htm"));
+            Assert.Null(associations?.GetValue(".xhtml"));
+            Assert.Equal("Outro.Xht", associations?.GetValue(".xht")?.ToString());
+            Assert.Null(associations?.GetValue(".txt"));
         }
         finally
         {

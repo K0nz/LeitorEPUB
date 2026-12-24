@@ -31,9 +31,9 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Associa todos os formatos de livro suportados ao executável atual no
-    /// perfil do usuário. Não exige administrador e não substitui
-    /// silenciosamente a escolha do Windows.
+    /// Associa os formatos de livro associáveis ao executável atual no perfil
+    /// do usuário. Não exige administrador e não substitui silenciosamente a
+    /// escolha do Windows.
     /// </summary>
     private void AssociateEpub_Click(object sender, RoutedEventArgs e)
     {

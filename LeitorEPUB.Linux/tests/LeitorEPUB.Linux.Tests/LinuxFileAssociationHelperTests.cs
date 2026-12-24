@@ -19,15 +19,15 @@ public class LinuxFileAssociationHelperTests
                 "application/epub+zip",
                 "application/x-mobipocket-ebook",
                 "application/vnd.amazon.mobi8-ebook",
-                "text/html",
-                "application/xhtml+xml",
                 "text/markdown"
             },
             FileAssociationHelper.MimeTypes);
         Assert.Contains(
             "MimeType=application/epub+zip;application/x-mobipocket-ebook;" +
-            "application/vnd.amazon.mobi8-ebook;text/html;application/xhtml+xml;text/markdown;",
+            "application/vnd.amazon.mobi8-ebook;text/markdown;",
             entry);
+        Assert.DoesNotContain("text/html", entry, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("xhtml", entry, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Terminal=false", entry);
         Assert.Contains("Icon=leitor-epub", entry);
         Assert.Contains("[Desktop Action open]", entry);
@@ -59,7 +59,7 @@ public class LinuxFileAssociationHelperTests
     }
 
     [Fact]
-    public void Register_WritesDesktopEntryAndMimeAppsForAllSupportedTypes()
+    public void Register_WritesDesktopEntryAndMimeAppsForBookTypesOnly()
     {
         var root = Path.Combine(Path.GetTempPath(), "leitor-epub-assoc-" + Guid.NewGuid().ToString("N"));
         var oldData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
@@ -71,6 +71,16 @@ public class LinuxFileAssociationHelperTests
 
         try
         {
+            Directory.CreateDirectory(Path.Combine(root, "config"));
+            File.WriteAllText(
+                Path.Combine(root, "config", "mimeapps.list"),
+                "[Default Applications]\n" +
+                "text/html=firefox.desktop;leitor-epub.desktop;outro.desktop;\n" +
+                "application/xhtml+xml=leitor-epub.desktop;\n" +
+                "text/plain=org.gnome.gedit.desktop;\n" +
+                "application/pdf=org.gnome.Evince.desktop;\n",
+                new UTF8Encoding(false));
+
             var registered = FileAssociationHelper.Register(out var error);
 
             Assert.True(registered, error);
@@ -80,12 +90,18 @@ public class LinuxFileAssociationHelperTests
             foreach (var mimeType in FileAssociationHelper.MimeTypes)
                 Assert.Contains(mimeType + ";", entry);
             Assert.Contains("Leitor EPUB", entry);
+            Assert.DoesNotContain("text/html", entry, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("xhtml", entry, StringComparison.OrdinalIgnoreCase);
 
             var mimeApps = Path.Combine(root, "config", "mimeapps.list");
             Assert.True(File.Exists(mimeApps));
             var contents = File.ReadAllText(mimeApps, Encoding.UTF8);
             foreach (var mimeType in FileAssociationHelper.MimeTypes)
                 Assert.Contains(mimeType + "=" + FileAssociationHelper.DesktopId, contents);
+            Assert.Contains("text/html=firefox.desktop;outro.desktop;", contents);
+            Assert.DoesNotContain("application/xhtml+xml=", contents);
+            Assert.Contains("text/plain=org.gnome.gedit.desktop;", contents);
+            Assert.Contains("application/pdf=org.gnome.Evince.desktop;", contents);
 
             Assert.True(FileAssociationHelper.IsDefaultForAllFormats);
         }

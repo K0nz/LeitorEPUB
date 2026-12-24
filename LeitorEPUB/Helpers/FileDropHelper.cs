@@ -25,6 +25,21 @@ public static class FileDropHelper
         ".markdown"
     };
 
+    /// <summary>
+    /// Extensões que podem ser associadas ao leitor no sistema. HTML continua
+    /// abrindo pelo aplicativo, mas mantém o aplicativo padrão do sistema.
+    /// </summary>
+    public static readonly IReadOnlyList<string> AssociatedExtensions = new[]
+    {
+        ".epub",
+        ".mobi",
+        ".azw3",
+        ".azw",
+        ".prc",
+        ".md",
+        ".markdown"
+    };
+
     public static bool IsSupportedBookPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))

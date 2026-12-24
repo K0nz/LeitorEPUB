@@ -59,7 +59,7 @@
     "no_book_open": "Nessun libro aperto. Usa File > Apri libro per iniziare.",
     "save_before_exit": "Vuoi salvare i progressi prima di uscire?",
     "book_closed": "Libro chiuso con successo.",
-    "about_text": "Lettore EPUB\n\nVersione 1.8.0\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
+    "about_text": "Lettore EPUB\n\nVersione 1.8.1\n\nUn lettore gratuito e open source di EPUB, MOBI, AZW3 (senza DRM), HTML e Markdown con sintesi vocale utilizzando le voci installate su Linux (Piper e Kokoro, oppure speech-dispatcher/espeak-ng).\n\nLicenza MIT"
   },
   "title": "Lettore EPUB",
   "cancel": "Annulla",
@@ -135,7 +135,7 @@
   },
   "empty_tagline": "I tuoi libri, ad alta voce.",
   "association_title": "Apri libri con doppio clic",
-  "association_done": "Fatto. Leitor EPUB è associato ai file EPUB, MOBI, AZW3, HTML e Markdown su questo computer.",
-  "association_needs_default": "Leitor EPUB è stato aggiunto all'elenco delle app che possono aprire file EPUB, MOBI, AZW3, HTML e Markdown. Se il desktop apre ancora un altro programma con il doppio clic su uno di questi file, scegli Leitor EPUB come app predefinita nelle impostazioni di sistema.",
+  "association_done": "Fatto. Leitor EPUB è associato ai file EPUB, MOBI, AZW3 e Markdown su questo computer.",
+  "association_needs_default": "Leitor EPUB è stato aggiunto all'elenco delle app che possono aprire file EPUB, MOBI, AZW3 e Markdown. Se il desktop apre ancora un altro programma con il doppio clic su uno di questi file, scegli Leitor EPUB come app predefinita nelle impostazioni di sistema.",
   "association_error": "Impossibile associare i formati di libro supportati."
 }

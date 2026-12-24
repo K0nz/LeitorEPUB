@@ -49,17 +49,21 @@ public class LanguageHelperTests
 
     [Theory]
     [MemberData(nameof(LanguageCodes))]
-    public void AssociationMessagesMentionAllSupportedFormats(string code)
+    public void AssociationMessagesMentionOnlyAssociableBookFormats(string code)
     {
         var helper = new LanguageHelper();
         Assert.True(helper.LoadLanguage(code));
 
-        var needsDefault = helper.T("association_needs_default");
-        Assert.Contains("EPUB", needsDefault, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("MOBI", needsDefault, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("AZW3", needsDefault, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("HTML", needsDefault, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Markdown", needsDefault, StringComparison.OrdinalIgnoreCase);
+        foreach (var key in new[] { "association_done", "association_needs_default" })
+        {
+            var message = helper.T(key);
+            Assert.Contains("EPUB", message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("MOBI", message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("AZW3", message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Markdown", message, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("HTML", message, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(".txt", message, StringComparison.OrdinalIgnoreCase);
+        }
 
         var title = helper.T("association_title");
         Assert.DoesNotContain(".epub", title, StringComparison.OrdinalIgnoreCase);

@@ -59,7 +59,7 @@
     "no_book_open": "未打开书籍。使用 文件 > 打开书籍 开始。",
     "save_before_exit": "退出前保存阅读进度？",
     "book_closed": "书籍已成功关闭。",
-    "about_text": "EPUB阅读器\n\n版本 1.8.0\n\n??????? EPUB?MOBI?AZW3?? DRM??HTML ? Markdown ?????? Windows ?????????????\n\nMIT许可证"
+    "about_text": "EPUB阅读器\n\n版本 1.8.1\n\n??????? EPUB?MOBI?AZW3?? DRM??HTML ? Markdown ?????? Windows ?????????????\n\nMIT许可证"
   },
   "title": "EPUB 阅读器",
   "cancel": "取消",
@@ -135,7 +135,7 @@
   },
   "empty_tagline": "你的书，大声读出来。",
   "association_title": "双击打开书籍",
-  "association_done": "完成。Leitor EPUB 已与此电脑上的 EPUB、MOBI、AZW3、HTML 和 Markdown 文件关联。",
-  "association_needs_default": "Leitor EPUB 已加入可打开 EPUB、MOBI、AZW3、HTML 和 Markdown 文件的应用列表。如果双击其中任一文件时 Windows 仍打开其他程序，请在“设置 > 默认应用”中选择 Leitor EPUB 作为默认应用。",
+  "association_done": "完成。Leitor EPUB 已与此电脑上的 EPUB、MOBI、AZW3 和 Markdown 文件关联。",
+  "association_needs_default": "Leitor EPUB 已加入可打开 EPUB、MOBI、AZW3 和 Markdown 文件的应用列表。如果双击其中任一文件时 Windows 仍打开其他程序，请在“设置 > 默认应用”中选择 Leitor EPUB 作为默认应用。",
   "association_error": "无法关联支持的书籍格式。"
 }

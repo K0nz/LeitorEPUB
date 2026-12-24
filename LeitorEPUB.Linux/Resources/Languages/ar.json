@@ -59,7 +59,7 @@
     "no_book_open": "لا يوجد كتاب مفتوح. استخدم ملف > فتح كتاب للبدء.",
     "save_before_exit": "هل تريد حفظ التقدم قبل الخروج؟",
     "book_closed": "تم إغلاق الكتاب بنجاح.",
-    "about_text": "قارئ EPUB\n\nالإصدار 1.8.0\n\n???? EPUB ?MOBI ?AZW3 (???? DRM) ?HTML ?Markdown ????? ?????? ?????? ?? ????? ???? ??? ???? ???????? ??????? ??????? ??? Linux (Piper ?Kokoro ?? speech-dispatcher/espeak-ng).\n\nرخصة MIT"
+    "about_text": "قارئ EPUB\n\nالإصدار 1.8.1\n\n???? EPUB ?MOBI ?AZW3 (???? DRM) ?HTML ?Markdown ????? ?????? ?????? ?? ????? ???? ??? ???? ???????? ??????? ??????? ??? Linux (Piper ?Kokoro ?? speech-dispatcher/espeak-ng).\n\nرخصة MIT"
   },
   "title": "قارئ EPUB",
   "cancel": "إلغاء",
@@ -135,7 +135,7 @@
   },
   "empty_tagline": "كتبك، بصوت عالٍ.",
   "association_title": "فتح الكتب بنقرة مزدوجة",
-  "association_done": "تم. أصبح Leitor EPUB مرتبطًا بملفات EPUB وMOBI وAZW3 وHTML وMarkdown على هذا الكمبيوتر.",
-  "association_needs_default": "أُضيف Leitor EPUB إلى قائمة التطبيقات التي يمكنها فتح ملفات EPUB وMOBI وAZW3 وHTML وMarkdown. إذا كان سطح المكتب يفتح برنامجًا آخر عند النقر المزدوج على أحدها، فاختر Leitor EPUB كتطبيق افتراضي في إعدادات النظام.",
+  "association_done": "تم. أصبح Leitor EPUB مرتبطًا بملفات EPUB وMOBI وAZW3 وMarkdown على هذا الكمبيوتر.",
+  "association_needs_default": "أُضيف Leitor EPUB إلى قائمة التطبيقات التي يمكنها فتح ملفات EPUB وMOBI وAZW3 وMarkdown. إذا كان سطح المكتب يفتح برنامجًا آخر عند النقر المزدوج على أحدها، فاختر Leitor EPUB كتطبيق افتراضي في إعدادات النظام.",
   "association_error": "تعذّر ربط صيغ الكتب المدعومة."
 }

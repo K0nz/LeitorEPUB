@@ -8,10 +8,10 @@ using Microsoft.Win32;
 namespace LeitorEPUB.Helpers;
 
 /// <summary>
-/// Registra o Leitor EPUB como aplicativo capaz de abrir todos os formatos de
-/// livro suportados no perfil do usuário, sem exigir administrador. O Windows
-/// 10/11 pode manter outro aplicativo como padrão; nesse caso o usuário
-/// confirma em Configurações.
+/// Registra o Leitor EPUB como aplicativo capaz de abrir os formatos de livro
+/// associáveis (EPUB, MOBI/AZW3 e Markdown) no perfil do usuário, sem exigir
+/// administrador. O Windows 10/11 pode manter outro aplicativo como padrão;
+/// nesse caso o usuário confirma em Configurações.
 /// </summary>
 public static class FileAssociationHelper
 {
@@ -22,6 +22,7 @@ public static class FileAssociationHelper
     private const string RegisteredApplications = @"Software\RegisteredApplications";
     private const string CapabilitiesRoot = @"Software\LeitorEPUB\Capabilities";
     private const string LegacyApplicationKey = @"Applications\" + AppName + ".exe";
+    private static readonly string[] LegacyHtmlExtensions = { ".html", ".htm", ".xhtml", ".xht" };
 
     [DllImport("shell32.dll")]
     private static extern void SHChangeNotify(
@@ -64,7 +65,7 @@ public static class FileAssociationHelper
                         return false;
                 }
 
-                foreach (var extension in FileDropHelper.SupportedExtensions)
+                foreach (var extension in FileDropHelper.AssociatedExtensions)
                 {
                     var progId = ProgIdFor(extension);
                     using var extensionKey = Registry.CurrentUser.OpenSubKey(
@@ -148,7 +149,7 @@ public static class FileAssociationHelper
                 capabilities.SetValue("ApplicationDescription", "Leitor de livros em voz alta");
                 using var associations = capabilities.CreateSubKey("FileAssociations");
 
-                foreach (var extension in FileDropHelper.SupportedExtensions)
+                foreach (var extension in FileDropHelper.AssociatedExtensions)
                 {
                     var progId = ProgIdFor(extension);
 
@@ -157,7 +158,7 @@ public static class FileAssociationHelper
                     {
                         // Define o leitor como padrão quando o Windows não tem
                         // uma escolha protegida e adiciona o leitor como
-                        // candidato em "Abrir com" para todos os formatos.
+                        // candidato em "Abrir com" para os formatos de livro.
                         extensionKey.SetValue(null, progId);
                         using var openWith = extensionKey.CreateSubKey("OpenWithProgids");
                         openWith.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.Binary);
@@ -165,6 +166,8 @@ public static class FileAssociationHelper
 
                     associations.SetValue(extension, progId);
                 }
+
+                CleanupLegacyHtmlAssociations(classesRoot, associations);
             }
 
             using (var registered = Registry.CurrentUser.CreateSubKey(registeredApplicationsPath))
@@ -185,6 +188,49 @@ public static class FileAssociationHelper
         extension.Equals(".epub", StringComparison.OrdinalIgnoreCase)
             ? EpubProgId
             : BookProgId;
+
+    /// <summary>
+    /// Remove apenas as entradas de HTML que a versão 1.8.0 chegou a criar.
+    /// Padrões pertencentes a outros aplicativos e extensões não associáveis,
+    /// como .txt, nunca são alterados.
+    /// </summary>
+    private static void CleanupLegacyHtmlAssociations(
+        string classesRoot,
+        RegistryKey associations)
+    {
+        foreach (var extension in LegacyHtmlExtensions)
+        {
+            var capability = associations.GetValue(extension)?.ToString();
+            if (IsLeitorProgId(capability))
+                associations.DeleteValue(extension, throwOnMissingValue: false);
+
+            using var extensionKey = Registry.CurrentUser.OpenSubKey(
+                $@"{classesRoot}\{extension}", writable: true);
+            if (extensionKey == null)
+                continue;
+
+            if (IsLeitorProgId(extensionKey.GetValue(null)?.ToString()))
+                extensionKey.DeleteValue(string.Empty, throwOnMissingValue: false);
+
+            var removeOpenWith = false;
+            using (var openWith = extensionKey.OpenSubKey("OpenWithProgids", writable: true))
+            {
+                if (openWith != null)
+                {
+                    openWith.DeleteValue(EpubProgId, throwOnMissingValue: false);
+                    openWith.DeleteValue(BookProgId, throwOnMissingValue: false);
+                    removeOpenWith = openWith.ValueCount == 0 && openWith.SubKeyCount == 0;
+                }
+            }
+
+            if (removeOpenWith)
+                extensionKey.DeleteSubKey("OpenWithProgids", throwOnMissingSubKey: false);
+        }
+    }
+
+    private static bool IsLeitorProgId(string? progId) =>
+        string.Equals(progId, EpubProgId, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(progId, BookProgId, StringComparison.OrdinalIgnoreCase);
 
     private static void RegisterProgId(
         string classesRoot,
@@ -217,7 +263,7 @@ public static class FileAssociationHelper
                     return false;
 
                 var expected = Path.GetFullPath(executable);
-                foreach (var extension in FileDropHelper.SupportedExtensions)
+                foreach (var extension in FileDropHelper.AssociatedExtensions)
                 {
                     var associated = GetAssociatedExecutable(extension);
                     if (string.IsNullOrWhiteSpace(associated) ||

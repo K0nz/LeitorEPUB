@@ -8,23 +8,28 @@ using System.Text;
 namespace LeitorEPUB.Helpers;
 
 /// <summary>
-/// Registro dos formatos de livro suportados no Linux: cria/atualiza a entrada
-/// .desktop em ~/.local/share/applications, instala o ícone e pede ao xdg-mime
-/// para ser o aplicativo padrão. Tudo no perfil do usuário, sem administrador.
+/// Registro dos formatos de livro associáveis no Linux (EPUB, MOBI/AZW3 e
+/// Markdown): cria/atualiza a entrada .desktop em ~/.local/share/applications,
+/// instala o ícone e pede ao xdg-mime para ser o aplicativo padrão. Tudo no
+/// perfil do usuário, sem administrador.
 /// </summary>
 public static class FileAssociationHelper
 {
     public const string DesktopId = "leitor-epub.desktop";
 
-    /// <summary>Tipos MIME usados pelos formatos de livro aceitos pelo leitor.</summary>
+    /// <summary>Tipos MIME dos formatos de livro que podem ser associados.</summary>
     public static readonly IReadOnlyList<string> MimeTypes = new[]
     {
         "application/epub+zip",
         "application/x-mobipocket-ebook",
         "application/vnd.amazon.mobi8-ebook",
-        "text/html",
-        "application/xhtml+xml",
         "text/markdown"
+    };
+
+    private static readonly string[] LegacyHtmlMimeTypes =
+    {
+        "text/html",
+        "application/xhtml+xml"
     };
 
     public static string DesktopEntryDirectory =>
@@ -123,7 +128,8 @@ public static class FileAssociationHelper
             RunQuiet("update-desktop-database", DesktopEntryDirectory);
 
             // Registra como candidato e tenta definir como padrão no perfil
-            // para todos os tipos MIME dos formatos suportados.
+            // apenas para os tipos MIME dos formatos de livro associáveis.
+            TryRemoveLegacyHtmlDefaults();
             TrySetDefaultsViaMimeApps();
             foreach (var mimeType in MimeTypes)
                 RunQuiet("xdg-mime", "default", DesktopId, mimeType);
@@ -215,6 +221,73 @@ public static class FileAssociationHelper
     {
         foreach (var mimeType in MimeTypes)
             TrySetDefaultViaMimeApps(mimeType);
+    }
+
+    /// <summary>
+    /// Remove apenas as entradas de HTML criadas pela versão 1.8.0, mantendo
+    /// os demais aplicativos e os padrões de tipos não associáveis.
+    /// </summary>
+    private static void TryRemoveLegacyHtmlDefaults()
+    {
+        foreach (var mimeType in LegacyHtmlMimeTypes)
+            TryRemoveDefaultViaMimeApps(mimeType);
+    }
+
+    private static void TryRemoveDefaultViaMimeApps(string mimeType)
+    {
+        try
+        {
+            var path = Path.Combine(GetConfigHome(), "mimeapps.list");
+            if (!File.Exists(path))
+                return;
+
+            var lines = new List<string>(File.ReadAllLines(path));
+            var section = "[Default Applications]";
+            var sectionIndex = lines.FindIndex(l => l.Trim().Equals(section, StringComparison.OrdinalIgnoreCase));
+            if (sectionIndex < 0)
+                return;
+
+            var end = sectionIndex + 1;
+            while (end < lines.Count && !lines[end].TrimStart().StartsWith("["))
+                end++;
+
+            var changed = false;
+            for (var i = sectionIndex + 1; i < end; i++)
+            {
+                if (!lines[i].TrimStart().StartsWith(mimeType + "=", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var existing = lines[i].Split('=', 2)[1];
+                var entries = existing
+                    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Where(entry => !entry.Equals(DesktopId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                var originalCount = existing
+                    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Length;
+                if (entries.Count == originalCount)
+                    continue;
+
+                changed = true;
+                if (entries.Count == 0)
+                {
+                    lines.RemoveAt(i);
+                    end--;
+                    i--;
+                }
+                else
+                {
+                    lines[i] = $"{mimeType}={string.Join(";", entries)};";
+                }
+            }
+
+            if (changed)
+                File.WriteAllLines(path, lines, new UTF8Encoding(false));
+        }
+        catch
+        {
+            // A limpeza é melhor esforço; a próxima execução tenta novamente.
+        }
     }
 
     private static void TrySetDefaultViaMimeApps(string mimeType)
